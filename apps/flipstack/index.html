@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FlipStack</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>FlipStack</h1>
+      <p data-t="tagline"></p>
+    </header>
+
+    <div id="hud">
+      <div class="stat"><span data-t="level"></span><b id="level-num"></b></div>
+      <div class="stat"><span data-t="flips"></span><b id="flips">0</b></div>
+      <div class="stat"><span>Par</span><b id="par"></b></div>
+      <div class="stat"><span data-t="best"></span><b id="best">-</b></div>
+    </div>
+
+    <div id="stage" tabindex="0">
+      <div id="stack"></div>
+      <div id="plate"></div>
+      <div id="spatula"><div class="blade"></div><div class="handle"></div></div>
+      <div id="win" class="overlay hidden">
+        <div class="card">
+          <h2 id="win-title"></h2>
+          <p id="win-stars" class="stars"></p>
+          <p id="win-text"></p>
+          <div class="row">
+            <button id="win-retry" data-t="retry"></button>
+            <button id="win-next" class="primary" data-t="next"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p id="status" class="sr-only" aria-live="polite"></p>
+
+    <div class="controls">
+      <button id="flip" class="primary hidden" data-t="flip"></button>
+      <button id="undo" data-t="undo"></button>
+      <button id="restart" data-t="restart"></button>
+      <button id="hint" data-t="hint"></button>
+    </div>
+    <div class="controls">
+      <button id="prev">&larr;</button>
+      <button id="levels" data-t="levels"></button>
+      <button id="next">&rarr;</button>
+      <button id="rules" data-t="rules"></button>
+    </div>
+    <p class="help" data-t="help"></p>
+  </main>
+
+  <div id="rules-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="card wide">
+      <h2 id="rules-title" data-t="rulesTitle"></h2>
+      <ol id="rules-list"></ol>
+      <fieldset>
+        <legend data-t="settings"></legend>
+        <label><input type="checkbox" id="set-numbers"> <span data-t="numbers"></span></label>
+        <label><input type="checkbox" id="set-left"> <span data-t="left"></span></label>
+        <label><input type="checkbox" id="set-twostep"> <span data-t="twostep"></span></label>
+        <label><span data-t="language"></span>
+          <select id="set-lang"><option value="pt">Português</option><option value="en">English</option></select>
+        </label>
+      </fieldset>
+      <div class="row end"><button class="primary" data-close data-t="close"></button></div>
+    </div>
+  </div>
+
+  <div id="levels-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="card wide">
+      <h2 data-t="levels"></h2>
+      <div id="level-grid"></div>
+      <div class="row end"><button data-close data-t="close"></button></div>
+    </div>
+  </div>
+
+  <script src="solver.js"></script>
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
