@@ -17,7 +17,7 @@ const TEXT = {
     help: "Toca numa panqueca para virar. Teclado: ↑ ↓ e Espaço · Z desfaz · R reinicia",
     rulesTitle: "Como jogar", settings: "Definições", language: "Idioma",
     numbers: "Mostrar números", left: "Espátula à esquerda", twostep: "Confirmar antes de virar",
-    solved: "Pilha ordenada!", result: (f, p) => `${f} viragens (par ${p})`,
+    solved: "Pilha ordenada!", result: (f, p) => `${f} ${f === 1 ? "viragem" : "viragens"} (par ${p})`,
     order: (s) => `De cima para baixo: ${s}`,
     list: [
       "Ordena a pilha: a menor panqueca em cima, a maior junto ao prato.",
@@ -35,7 +35,7 @@ const TEXT = {
     help: "Tap a pancake to flip. Keyboard: ↑ ↓ and Space · Z undo · R restart",
     rulesTitle: "How to play", settings: "Settings", language: "Language",
     numbers: "Show numbers", left: "Spatula on the left", twostep: "Confirm before flipping",
-    solved: "Stack sorted!", result: (f, p) => `${f} flips (par ${p})`,
+    solved: "Stack sorted!", result: (f, p) => `${f} ${f === 1 ? "flip" : "flips"} (par ${p})`,
     order: (s) => `Top to bottom: ${s}`,
     list: [
       "Sort the stack: smallest pancake on top, biggest next to the plate.",
@@ -84,11 +84,17 @@ const rowHeight = () => parseFloat(getComputedStyle(document.documentElement).ge
 
 function layout() {
   const h = rowHeight(), n = stack.length;
-  stackEl.style.height = `${n * h}px`;
+  stackEl.style.height = `${n * h + 2 * Art.DEPTH}px`;
   stack.forEach((size, i) => {
     const el = els.get(size);
     el.style.top = `${i * h}px`;
-    el.style.width = `${34 + (66 * (size - 1)) / Math.max(1, n - 1)}%`;
+    el.style.zIndex = 2 * (n - i); // upper pancakes rest on the lower ones
+    const w = Math.round(stackEl.clientWidth * (0.46 + (0.54 * (size - 1)) / Math.max(1, n - 1)));
+    el.style.width = `${w}px`;
+    if (el.dataset.w !== String(w)) {
+      el.dataset.w = w;
+      el.querySelector(".art").innerHTML = Art.pancake(w, h, size);
+    }
   });
 }
 
@@ -101,7 +107,7 @@ function load(index) {
   els = new Map(stack.map((size) => {
     const el = document.createElement("div");
     el.className = "pancake";
-    el.innerHTML = `<span>${size}</span>`;
+    el.innerHTML = `<div class="art"></div><span>${size}</span>`;
     stackEl.appendChild(el);
     return [size, el];
   }));
@@ -133,7 +139,8 @@ function setAim(k) {
   stack.forEach((size, i) => els.get(size).classList.toggle("aimed", i < aim));
   spatula.classList.toggle("in", aim > 0);
   const row = aim || Math.min(lastAim, stack.length);
-  spatula.style.top = `${stackEl.offsetTop + row * rowHeight()}px`;
+  spatula.style.zIndex = 2 * (stack.length - row) + 1;
+  spatula.style.top = `${stackEl.offsetTop + row * rowHeight() + Art.DEPTH + 8}px`;
   $("flip").disabled = !aim;
 }
 
@@ -233,7 +240,7 @@ function hint() {
 /* ---------- pointer input (mouse, touch and pen) ---------- */
 
 function rowAt(clientY) {
-  const y = clientY - stackEl.getBoundingClientRect().top;
+  const y = clientY - stackEl.getBoundingClientRect().top - Art.DEPTH * 2;
   return Math.max(1, Math.min(stack.length, Math.floor(y / rowHeight()) + 1));
 }
 
@@ -284,7 +291,7 @@ handle.addEventListener("pointermove", (e) => {
   if (!grab || e.pointerId !== grab.id) return;
   const out = (e.clientX - grab.x) * (save.settings.left ? -1 : 1);
   if (out > PULL_PX) { grab = null; flip(aim); return; }
-  const y = e.clientY - stackEl.getBoundingClientRect().top;
+  const y = e.clientY - stackEl.getBoundingClientRect().top - Art.DEPTH * 2;
   setAim(Math.max(2, Math.min(stack.length, Math.round(y / rowHeight()))));
 });
 handle.addEventListener("pointerup", () => { grab = null; });
@@ -362,6 +369,10 @@ $("win-next").addEventListener("click", () => load(levelIndex + 1));
 document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeModals));
 modals().forEach((m) => m.addEventListener("click", (e) => { if (e.target === m) closeModals(); }));
 
+$("plate").innerHTML = Art.plate();
+spatula.querySelector(".blade").innerHTML = Art.blade();
+handle.innerHTML = Art.handle();
+addEventListener("resize", () => { layout(); setAim(aim); });
 applySettings();
 load(save.level < LEVELS.length ? save.level : 0);
 if (!save.seenRules) {
