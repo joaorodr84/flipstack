@@ -80,6 +80,20 @@ let won = false;
 let busy = false;
 let queue = [];
 
+/* Scale the whole game to the window. A transform keeps pointer maths simple:
+   screen distances are just local distances times uiScale. */
+let uiScale = 1;
+function fit() {
+  const main = document.querySelector("main");
+  // measure as if the stack had 10 pancakes, so the size does not jump between levels
+  const tallest = main.offsetHeight + (10 - stack.length) * rowHeight();
+  const s = Math.min(innerWidth / main.offsetWidth, innerHeight / tallest);
+  uiScale = Math.max(0.8, Math.min(2.5, s));
+  main.style.transform = `scale(${uiScale})`;
+  main.style.marginBottom = `${main.offsetHeight * (uiScale - 1)}px`;
+  document.documentElement.style.setProperty("--ui", Math.max(1, uiScale));
+}
+
 const rowHeight = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--row"));
 
 function layout() {
@@ -119,6 +133,7 @@ function load(index) {
   writeSave();
   log("start", { stack: stack.slice() });
   updateHud();
+  fit();
 }
 
 function updateHud() {
@@ -240,7 +255,7 @@ function hint() {
 /* ---------- pointer input (mouse, touch and pen) ---------- */
 
 function rowAt(clientY) {
-  const y = clientY - stackEl.getBoundingClientRect().top - Art.DEPTH * 2;
+  const y = (clientY - stackEl.getBoundingClientRect().top) / uiScale - Art.DEPTH * 2;
   return Math.max(1, Math.min(stack.length, Math.floor(y / rowHeight()) + 1));
 }
 
@@ -259,7 +274,7 @@ stackEl.addEventListener("pointermove", (e) => {
     return;
   }
   if (e.pointerId !== press.id) return;
-  press.cancelled = Math.abs(e.clientX - press.x) > CANCEL_PX;
+  press.cancelled = Math.abs(e.clientX - press.x) > CANCEL_PX * uiScale;
   press.k = rowAt(e.clientY);
   setAim(press.cancelled ? 0 : press.k);
 });
@@ -290,8 +305,8 @@ handle.addEventListener("pointerdown", (e) => {
 handle.addEventListener("pointermove", (e) => {
   if (!grab || e.pointerId !== grab.id) return;
   const out = (e.clientX - grab.x) * (save.settings.left ? -1 : 1);
-  if (out > PULL_PX) { grab = null; flip(aim); return; }
-  const y = e.clientY - stackEl.getBoundingClientRect().top - Art.DEPTH * 2;
+  if (out > PULL_PX * uiScale) { grab = null; flip(aim); return; }
+  const y = (e.clientY - stackEl.getBoundingClientRect().top) / uiScale - Art.DEPTH * 2;
   setAim(Math.max(2, Math.min(stack.length, Math.round(y / rowHeight()))));
 });
 handle.addEventListener("pointerup", () => { grab = null; });
@@ -339,6 +354,7 @@ for (const [id, name] of [["set-numbers", "numbers"], ["set-left", "left"], ["se
     save.settings[name] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
     writeSave();
     applySettings();
+    fit();
   });
 }
 
@@ -372,7 +388,7 @@ modals().forEach((m) => m.addEventListener("click", (e) => { if (e.target === m)
 $("plate").innerHTML = Art.plate();
 spatula.querySelector(".blade").innerHTML = Art.blade();
 handle.innerHTML = Art.handle();
-addEventListener("resize", () => { layout(); setAim(aim); });
+addEventListener("resize", () => { layout(); setAim(aim); fit(); });
 applySettings();
 load(save.level < LEVELS.length ? save.level : 0);
 if (!save.seenRules) {

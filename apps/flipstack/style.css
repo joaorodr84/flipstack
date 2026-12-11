@@ -11,7 +11,7 @@ body {
   background: radial-gradient(circle at 50% 0%, var(--bg1), var(--bg2) 70%) fixed;
   display: flex; justify-content: center;
 }
-main { width: 100%; max-width: 480px; padding: 10px; text-align: center; }
+main { width: 100%; max-width: 480px; padding: 10px; text-align: center; align-self: flex-start; transform-origin: top center; }
 h1 { margin: 0; font-size: 1.6rem; letter-spacing: 1px; color: var(--accent); }
 header p { margin: 2px 0 8px; color: var(--muted); font-size: 0.85rem; }
 
@@ -21,7 +21,7 @@ header p { margin: 2px 0 8px; color: var(--muted); font-size: 0.85rem; }
 .stat b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 
 #stage {
-  position: relative; overflow: hidden; border-radius: 14px; background: #1d1a2c;
+  position: relative; isolation: isolate; overflow: hidden; border-radius: 14px; background: #1d1a2c;
   padding: 22px 0 4px; min-height: 240px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 #stage:focus-visible { outline: 2px solid var(--accent); }
@@ -75,7 +75,9 @@ button.primary { background: var(--accent); color: #2b1a02; font-weight: 700; }
 .help { font-size: 0.78rem; color: var(--muted); }
 
 .overlay { position: absolute; z-index: 40; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(15, 12, 25, 0.7); }
-.modal { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(10, 8, 18, 0.75); }
+.modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(10, 8, 18, 0.85); }
+.modal .card { zoom: var(--ui, 1); max-width: calc((100vw - 32px) / var(--ui, 1)); }
+.modal .card.wide { max-height: calc(90vh / var(--ui, 1)); }
 .card { background: var(--panel); border-radius: 16px; padding: 18px 22px; max-width: 100%; }
 .card.wide { width: 440px; max-height: 90vh; overflow: auto; text-align: left; }
 .card h2 { margin: 0 0 6px; color: var(--accent); }
