@@ -288,9 +288,8 @@ stackEl.addEventListener("pointerup", (e) => {
   flip(p.k);
 });
 stackEl.addEventListener("pointercancel", () => { press = null; setAim(0); });
-stackEl.addEventListener("pointerleave", (e) => {
-  if (!press && e.pointerType === "mouse" && !save.settings.twostep) setAim(0);
-});
+// No pointerleave/blur handling on purpose: the spatula stays where it was last aimed
+// when the mouse leaves the stage or the tab loses focus, instead of retracting.
 
 // Optional gesture: drag the handle up or down, then pull it outwards.
 const handle = spatula.querySelector(".handle");
