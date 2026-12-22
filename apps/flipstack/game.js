@@ -1,3 +1,5 @@
+// Set on each release, to match its tag.
+const VERSION = "1.0.0";
 const SAVE_KEY = "flipstack.v1";
 const LOG_LIMIT = 3000;
 const FLIP_MS = 300;
@@ -15,7 +17,7 @@ const TEXT = {
     flip: "Virar", undo: "↶ Desfazer", restart: "↻ Reiniciar", hint: "Pista",
     levels: "Níveis", rules: "Ajuda", close: "Fechar", retry: "Repetir", next: "Seguinte →",
     help: "Toca numa panqueca para virar. Teclado: ↑ ↓ e Espaço · Z desfaz · R reinicia",
-    rulesTitle: "Como jogar", settings: "Definições", language: "Idioma",
+    rulesTitle: "Como jogar", settings: "Definições", language: "Idioma", version: "Versão",
     numbers: "Mostrar números", left: "Espátula à esquerda", twostep: "Confirmar antes de virar",
     solved: "Pilha ordenada!", result: (f, p) => `${f} ${f === 1 ? "viragem" : "viragens"} (par ${p})`,
     order: (s) => `De cima para baixo: ${s}`,
@@ -33,7 +35,7 @@ const TEXT = {
     flip: "Flip", undo: "↶ Undo", restart: "↻ Restart", hint: "Hint",
     levels: "Levels", rules: "Help", close: "Close", retry: "Retry", next: "Next →",
     help: "Tap a pancake to flip. Keyboard: ↑ ↓ and Space · Z undo · R restart",
-    rulesTitle: "How to play", settings: "Settings", language: "Language",
+    rulesTitle: "How to play", settings: "Settings", language: "Language", version: "Version",
     numbers: "Show numbers", left: "Spatula on the left", twostep: "Confirm before flipping",
     solved: "Stack sorted!", result: (f, p) => `${f} ${f === 1 ? "flip" : "flips"} (par ${p})`,
     order: (s) => `Top to bottom: ${s}`,
@@ -388,6 +390,7 @@ $("plate").innerHTML = Art.plate();
 spatula.querySelector(".blade").innerHTML = Art.blade();
 handle.innerHTML = Art.handle();
 addEventListener("resize", () => { layout(); setAim(aim); fit(); });
+$("version").textContent = VERSION;
 applySettings();
 load(save.level < LEVELS.length ? save.level : 0);
 if (!save.seenRules) {

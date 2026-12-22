@@ -17,6 +17,9 @@ publishes. A release is a fast-forward of `main` to `develop` and a push, and
 only happens when the owner asks for it ("release", "ship", "publish"). If
 `main` can't fast-forward, stop and ask.
 
+The version number is `VERSION` in `apps/flipstack/game.js`, shown in the Help
+panel. Set it before a release, then tag the released commit `v<version>`.
+
 An urgent fix to something already published: branch `hotfix-<name>` off `main`
 and land it on both `main` and `develop`.
 
