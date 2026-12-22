@@ -15,7 +15,7 @@ const TYPES = {
 };
 
 const FILES = [
-  'index.html', 'style.css', 'solver.js', 'levels.js', 'art.js', 'game.js',
+  'index.html', 'style.css', 'solver.js', 'levels.js', 'art.js', 'game.js', 'move.js',
   'favicon.ico',
   'icons/apple-touch-icon.png', 'icons/icon-16.png', 'icons/icon-32.png',
   'icons/icon-192.png', 'icons/icon-512.png',

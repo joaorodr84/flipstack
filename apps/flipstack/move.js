@@ -1,0 +1,54 @@
+/* The game moved from GitHub Pages to its own address. Saved progress belongs to
+   the old origin, so the old page sends it along in the URL fragment and the new
+   one merges it. Runs before game.js, which reads the save. */
+(function () {
+  const KEY = "flipstack.v1";
+  const NEW_HOME = "https://jogar.deficientezinho.pt/flipstack/";
+
+  function read() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY));
+      return s && typeof s === "object" ? s : null;
+    } catch (e) { return null; }
+  }
+
+  // The old address: send the player on, but only once the new one answers, so
+  // the game stays playable here if it is not up. An image needs no CORS.
+  if (location.hostname === "joaorodr84.github.io") {
+    const probe = new Image();
+    probe.onload = () => {
+      const s = read(); // read now, to include anything played while waiting
+      // the play log stays behind: too big for an address, and nothing reads it
+      const data = s && { best: s.best, level: s.level, seenRules: s.seenRules, settings: s.settings };
+      location.replace(NEW_HOME + (data ? "#save=" + encodeURIComponent(JSON.stringify(data)) : ""));
+    };
+    probe.src = NEW_HOME + "icons/icon-16.png";
+    return;
+  }
+
+  // The new address. Anyone can write such a link, so only known values get in.
+  if (!location.hash.startsWith("#save=")) return;
+  try {
+    const moved = JSON.parse(decodeURIComponent(location.hash.slice("#save=".length)));
+    const mine = read();
+    const save = mine || { best: {}, level: 0, seenRules: false, log: [], settings: {} };
+    save.best = save.best || {};
+    for (const [key, flips] of Object.entries(moved.best || {})) {
+      const level = LEVELS[key];
+      if (!level || !Number.isInteger(flips) || flips < level.par) continue;
+      if (!save.best[key] || flips < save.best[key]) save.best[key] = flips;
+    }
+    if (moved.seenRules === true) save.seenRules = true;
+    // where they were and how they like it: only if they have not played here yet
+    if (!mine) {
+      if (Number.isInteger(moved.level) && LEVELS[moved.level]) save.level = moved.level;
+      const s = moved.settings || {};
+      for (const name of ["numbers", "left", "twostep"]) {
+        if (typeof s[name] === "boolean") save.settings[name] = s[name];
+      }
+      if (s.lang === "pt" || s.lang === "en") save.settings.lang = s.lang;
+    }
+    localStorage.setItem(KEY, JSON.stringify(save));
+  } catch (e) { /* a damaged link or no storage: start as usual */ }
+  history.replaceState(null, "", location.pathname + location.search);
+})();
