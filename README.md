@@ -4,9 +4,12 @@ Sort a stack of pancakes, biggest at the bottom, with as few flips as possible.
 
 Plain HTML, CSS and JavaScript. No build step. The game lives in `apps/flipstack/`.
 
+**Play online:** https://jogar.deficientezinho.pt/flipstack/
+
 ## Run locally
 
-Open `apps/flipstack/index.html` in a browser.
+Open `apps/flipstack/index.html` in a browser. To run it the way it is hosted,
+`node server.js` and open `localhost:3000`.
 
 ## Controls
 
@@ -18,6 +21,6 @@ Open `apps/flipstack/index.html` in a browser.
 | Cancel | Drag sideways | Esc |
 | Undo / restart | Buttons | Z / R |
 
-## GitHub Pages
+## Hosting
 
-Settings → Pages → Deploy from a branch → `main`, `/ (root)`.
+Railway runs `server.js` and deploys from `main`. See [CLAUDE.md](CLAUDE.md).

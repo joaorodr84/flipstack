@@ -1,0 +1,57 @@
+// Serves the game on Railway. A fixed list of files, read once at start: a
+// request path is only ever a key in this list, never a path on disk, so there
+// is nothing to traverse.
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.join(__dirname, 'apps', 'flipstack');
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.ico': 'image/x-icon',
+  '.png': 'image/png',
+};
+
+const FILES = [
+  'index.html', 'style.css', 'solver.js', 'levels.js', 'art.js', 'game.js',
+  'favicon.ico',
+  'icons/apple-touch-icon.png', 'icons/icon-16.png', 'icons/icon-32.png',
+  'icons/icon-192.png', 'icons/icon-512.png',
+];
+
+const PAGES = new Map(FILES.map((name) => [
+  '/' + name,
+  { type: TYPES[path.extname(name)], body: fs.readFileSync(path.join(ROOT, name)) },
+]));
+PAGES.set('/', PAGES.get('/index.html'));
+PAGES.set('/healthz', { type: 'text/plain', body: Buffer.from('ok') });
+
+function createServer() {
+  return http.createServer((req, res) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, { Allow: 'GET, HEAD' });
+      return res.end();
+    }
+    const page = PAGES.get(req.url.split('?')[0]);
+    if (!page) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      return res.end('Not found');
+    }
+    res.writeHead(200, {
+      'Content-Type': page.type,
+      'Content-Length': page.body.length,
+      // no-cache, not no-store: a redeploy shows up at once
+      'Cache-Control': 'no-cache',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    res.end(req.method === 'HEAD' ? undefined : page.body);
+  });
+}
+
+module.exports = { createServer, FILES };
+
+if (require.main === module) {
+  createServer().listen(process.env.PORT || 3000);
+}
