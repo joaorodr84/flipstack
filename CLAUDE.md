@@ -7,13 +7,13 @@ no framework, no build step. See [README.md](README.md).
 
 `develop` and `main` are the two long-lived branches. Before the first edit,
 branch off an up-to-date `develop`: `kebab-case-summary` prefixed with the task
-ID (`flip-2-keep-spatula-aimed`). Already on another branch: stay on it. No need
+ID (`flipstack-2-keep-spatula-aimed`). Already on another branch: stay on it. No need
 to ask. The `commit` agent ([.claude/agents/commit.md](.claude/agents/commit.md))
 takes it from there: commit, land on `develop`, delete the branch.
 
 ## Tasks
 
-Every task carries an ID `FLIP-<n>`, registered in [TASKS.md](TASKS.md), which
+Every task carries an ID `FLIPSTACK-<n>`, registered in [TASKS.md](TASKS.md), which
 holds the next free number. Claim the ID when the task is written down. Never
 renumber or reuse one. The open backlog is [TODO.md](TODO.md). The commit that
 closes a task also moves it to Done in `TASKS.md`, deletes its `TODO.md` entry,
@@ -23,7 +23,7 @@ and updates [CHANGELOG.md](CHANGELOG.md) (what players see, through the
 ## Commit messages
 
 [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
-`<type>[optional scope][!]: <description> (FLIP-<n>)`. The body says what was
+`<type>[optional scope][!]: <description> (FLIPSTACK-<n>)`. The body says what was
 wrong or missing, why this approach, what was rejected and how it was verified.
 
 ## Local server
