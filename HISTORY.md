@@ -1,0 +1,35 @@
+# Building FlipStack
+
+**Project report · 28 December 2026**
+
+This is not [CHANGELOG.md](CHANGELOG.md): it is the engineering story, grouped
+by era.
+
+## Era 1: The puzzle
+
+*In plain words: a playable pancake sorting game, with its own look.*
+
+11 to 21 December 2026, 8 commits.
+
+- The first playable version came with a logo and wordmark, then redrawn
+  pancakes, spatula and plate.
+- Windows stay above the stack and the game scales to the screen.
+- The spatula stays in place when the mouse leaves the stage or the tab loses
+  focus.
+- Levels 45 to 100 use 10-pancake stacks with a par of 10 or 11, checked with
+  the solver.
+
+## Era 2: Hosting
+
+*In plain words: the game moved to its own web address without players losing
+their progress, and reached 1.0.0.*
+
+22 December 2026, 5 commits.
+
+- A dependency-free `server.js` serves a fixed list of files, so a request path
+  never reaches the disk, and answers `/healthz`.
+- No leaderboard for now; its design is only recorded in `CLAUDE.md`.
+- A new address cannot read the old `localStorage`, so the old page sends best
+  scores, level and settings in the URL fragment, which never reaches a server.
+  It moves on only once the new address answers. The play log is left behind.
+- The version number shows in the Help panel and each release is tagged.
