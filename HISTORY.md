@@ -43,3 +43,18 @@ their progress, and reached 1.0.0.*
 - A flip of the top pancake alone does nothing, so hovering, pressing or dragging
   onto it now leaves the spatula where it was last aimed instead of retracting
   it. A sideways drag still cancels the aim. Not yet played in a browser.
+
+## Era 4: Hints
+
+*In plain words: the Hint button is gone until the game has a settled idea of
+what a hint should be.*
+
+29 December 2026, 1 commit.
+
+- The button, its two-step hint (bad joins marked, then an optimal flip lit and
+  the level capped at 1 star), their styles and the Help line in both languages
+  are removed until FLIPSTACK-4 decides what a hint should be.
+- The code was deleted rather than hidden, since git history keeps it. The
+  solver stays, because the pars are computed with it.
+- Checked in headless Edge from disk. The Portuguese text was not viewed on
+  screen.

@@ -14,7 +14,7 @@ const TEXT = {
   pt: {
     tagline: "Vira panquecas: a maior em baixo, a menor em cima.",
     level: "Nível", flips: "Viragens", best: "Recorde",
-    flip: "Virar", undo: "↶ Desfazer", restart: "↻ Reiniciar", hint: "Pista",
+    flip: "Virar", undo: "↶ Desfazer", restart: "↻ Reiniciar",
     levels: "Níveis", rules: "Ajuda", close: "Fechar", retry: "Repetir", next: "Seguinte →",
     help: "Toca numa panqueca para virar. Teclado: ↑ ↓ e Espaço · Z desfaz · R reinicia",
     rulesTitle: "Como jogar", settings: "Definições", language: "Idioma", version: "Versão",
@@ -26,13 +26,12 @@ const TEXT = {
       "Prime uma panqueca para apontar a espátula e larga para virar essa panqueca e todas as de cima.",
       "Arrasta para cima ou para baixo para ajustar. Arrasta para o lado para cancelar.",
       "O par é o menor número de viragens possível.",
-      "A primeira pista marca as más junções. A segunda faz brilhar a próxima viragem ótima e limita o nível a 1 estrela.",
     ],
   },
   en: {
     tagline: "Flip pancakes: biggest at the bottom, smallest on top.",
     level: "Level", flips: "Flips", best: "Best",
-    flip: "Flip", undo: "↶ Undo", restart: "↻ Restart", hint: "Hint",
+    flip: "Flip", undo: "↶ Undo", restart: "↻ Restart",
     levels: "Levels", rules: "Help", close: "Close", retry: "Retry", next: "Next →",
     help: "Tap a pancake to flip. Keyboard: ↑ ↓ and Space · Z undo · R restart",
     rulesTitle: "How to play", settings: "Settings", language: "Language", version: "Version",
@@ -44,7 +43,6 @@ const TEXT = {
       "Press a pancake to aim the spatula, release to flip it together with everything above.",
       "Drag up or down to adjust. Drag sideways to cancel.",
       "Par is the fewest flips possible.",
-      "The first hint marks the bad joins. The second lights up an optimal flip and caps the level at 1 star.",
     ],
   },
 };
@@ -77,7 +75,6 @@ let els = new Map();   // size -> element
 let history = [];
 let aim = 0;           // number of pancakes the spatula is under; 0 = none
 let lastAim = 2;
-let hints = 0;
 let won = false;
 let busy = false;
 let queue = [];
@@ -118,7 +115,7 @@ function load(index) {
   levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
   const level = LEVELS[levelIndex];
   stack = level.stack.slice();
-  history = []; queue = []; hints = 0; won = false; busy = false;
+  history = []; queue = []; won = false; busy = false;
   stackEl.innerHTML = "";
   els = new Map(stack.map((size) => {
     const el = document.createElement("div");
@@ -130,7 +127,6 @@ function load(index) {
   layout();
   setAim(0);
   $("win").classList.add("hidden");
-  clearHints();
   save.level = levelIndex;
   writeSave();
   log("start", { stack: stack.slice() });
@@ -161,22 +157,6 @@ function setAim(k) {
   $("flip").disabled = !aim;
 }
 
-function clearHints() {
-  stackEl.querySelectorAll(".bad").forEach((el) => el.classList.remove("bad"));
-  $("plate").classList.remove("bad");
-}
-
-function markBadJoins() {
-  clearHints();
-  const n = stack.length;
-  stack.forEach((size, i) => {
-    const below = i + 1 < n ? stack[i + 1] : n + 1;
-    if (Math.abs(size - below) === 1) return;
-    if (i + 1 < n) els.get(size).classList.add("bad");
-    else $("plate").classList.add("bad");
-  });
-}
-
 function flip(k) {
   if (won || k < 2 || k > stack.length) return;
   if (busy) { queue.push(k); return; }
@@ -192,7 +172,6 @@ function apply(next, k) {
   const before = new Map(stack.map((size, i) => [size, i]));
   stack = next;
   busy = true;
-  clearHints();
   layout();
   stack.slice(0, k).forEach((size, i) => {
     const dy = (before.get(size) - i) * h;
@@ -208,7 +187,6 @@ function apply(next, k) {
   });
   $("status").textContent = T().order(stack.join(", "));
   updateHud();
-  if (hints) markBadJoins();
   setTimeout(() => {
     if (stack !== next) return; // level changed or undone meanwhile
     busy = false;
@@ -233,10 +211,10 @@ function finish() {
   won = true; queue = [];
   setAim(0);
   const flips = history.length, par = LEVELS[levelIndex].par;
-  const stars = hints >= 2 ? 1 : flips <= par ? 3 : flips <= par + 2 ? 2 : 1;
+  const stars = flips <= par ? 3 : flips <= par + 2 ? 2 : 1;
   const best = save.best[levelIndex];
   if (!best || flips < best) save.best[levelIndex] = flips;
-  log("win", { flips, stars, hints });
+  log("win", { flips, stars });
   updateHud();
   $("win-title").textContent = T().solved;
   $("win-stars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
@@ -244,14 +222,6 @@ function finish() {
   $("win-next").classList.toggle("hidden", levelIndex === LEVELS.length - 1);
   $("win").classList.remove("hidden");
   $("win-next").focus();
-}
-
-function hint() {
-  if (won || busy) return;
-  hints = Math.min(2, hints + 1);
-  log("hint", { hints });
-  markBadJoins();
-  if (hints === 2) setAim(Solver.solve(stack)[0]);
 }
 
 /* ---------- pointer input (mouse, touch and pen) ---------- */
@@ -381,7 +351,6 @@ function openLevels() {
 $("flip").addEventListener("click", () => flip(aim));
 $("undo").addEventListener("click", undo);
 $("restart").addEventListener("click", () => load(levelIndex));
-$("hint").addEventListener("click", hint);
 $("prev").addEventListener("click", () => load(levelIndex - 1));
 $("next").addEventListener("click", () => load(levelIndex + 1));
 $("levels").addEventListener("click", openLevels);

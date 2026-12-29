@@ -21,15 +21,12 @@ The priority can change at any time; the `FLIPSTACK-<n>` ID never does.
 
 ## Backlog
 
-- **FLIPSTACK-3 · [P1]** Remove the Hint button for now. Take the Hint button
-  out of the game until FLIPSTACK-4 settles what a hint should be. The Help text
-  that explains hints goes too, in both languages, so players are not told about
-  something they cannot use.
 - **FLIPSTACK-4 · [P2]** Decide what a hint should be in this game. A thinking
-  task, not a build. Today the first hint marks the bad joins and the second
-  lights up an optimal flip and caps the level at 1 star. Work out what a hint
-  should teach or give away, what it should cost, and whether the game wants one
-  at all. Ends in a decision, plus a new task if something is to be built.
+  task, not a build. In the hint that was removed (FLIPSTACK-3), the first press
+  marked the bad joins and the second lit up an optimal flip and capped the level
+  at 1 star. Work out what a hint should teach or give away, what it should cost,
+  and whether the game wants one at all. Ends in a decision, plus a new task if
+  something is to be built.
 - **FLIPSTACK-5 · [P2]** Show the stars earned on the levels screen. The levels
   screen only marks a level as solved. Each solved level should also show how
   many of the 3 stars it earned, taking the best result so far.

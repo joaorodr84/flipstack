@@ -11,6 +11,12 @@ now, not how it was built.
   the spatula where it was instead of retracting it, since flipping the top
   pancake alone does nothing.
 
+### Removed
+
+- The Hint button and its line in the Help panel, in both languages, for now,
+  until it is settled what a hint should be. It marked the bad joins on the first
+  press and lit up an optimal flip on the second, capping the level at 1 star.
+
 ## [1.0.0] - 2026-12-22
 
 ### Added
