@@ -21,21 +21,22 @@ The priority can change at any time; the `FLIPSTACK-<n>` ID never does.
 
 ## Backlog
 
-- **FLIPSTACK-8 · [P4]** Investigate more ways to complicate and diversify the
-  game. A thinking task, not a build. Choose which ideas are worth having, and
-  add a task for each. Burnt pancakes are already FLIPSTACK-7. Starting list:
-
-  - Target order: match an order shown on screen instead of sorting by size.
-  - Twin pancakes: some have the same size, so several stacks count as solved.
-  - Flip limit: the level fails after par flips, or a couple more.
-  - Daily stack: one new puzzle a day, the same for everyone.
-  - Heavy flips: each flip costs the number of pancakes lifted; lowest total wins.
-  - Glued pancakes: the spatula cannot go between two that are stuck together.
-  - Limited spatula: only some flip sizes are allowed in a level.
-  - Second plate: a spare place to set part of the stack aside.
-
-  For each one kept, check that the solver can still give a par and that every
-  level can be solved.
+- **FLIPSTACK-12 · [P3]** Add the daily stack: one new puzzle a day, the same for
+  everyone. Build the stack from the date with a seeded generator, and compute
+  par on the device with solver.js, so it works from disk. The day follows the
+  player's local date. Needs a way in, its result saved apart from the level
+  records, export and import, and text in both languages. Changing the generator
+  later changes the puzzles. Ranking belongs to FLIPSTACK-9.
+- **FLIPSTACK-13 · [P3]** Add heavy flips: each flip costs the number of pancakes
+  lifted, and the lowest total wins. Needs its own levels and pars. solver.js
+  minimises flips, so pars need a search by weight over all stacks of that size,
+  run when the levels are made. Pick stacks where the fewest flips are not the
+  lightest. The star margins (par + 2) need retuning for weights.
+- **FLIPSTACK-14 · [P3]** Add the flip budget mode: fewer flips than are needed to
+  sort the stack, and the most points wins, one for each pancake in its place and
+  one for each good join. Saved scores carry the scoring version. The rules, the
+  measurements and 100 test stacks are in
+  [docs/flip-budget.md](docs/flip-budget.md).
 - **FLIPSTACK-9 · [P3]** Investigate how to make the game competitive, with high
   scores. A thinking task, not a build. It reopens the 2026-12-22 decision to
   have no leaderboard. Ends with the owner deciding what a score ranks, whether
@@ -44,7 +45,7 @@ The priority can change at any time; the `FLIPSTACK-<n>` ID never does.
 
   Ways to rank:
 
-  - Daily stack (see FLIPSTACK-8): everyone gets the same new puzzle; fewest flips,
+  - Daily stack (see FLIPSTACK-12): everyone gets the same new puzzle; fewest flips,
     then fastest time.
   - Timed run: solve a set of random stacks as fast as possible, with a penalty for
     each flip over par.
@@ -55,6 +56,8 @@ The priority can change at any time; the `FLIPSTACK-<n>` ID never does.
 
   To keep in mind:
 
+  - Every saved score, on the device or shared, carries a scoring version, and
+    versions are ranked apart. See [docs/flip-budget.md](docs/flip-budget.md).
   - Ranking by flips alone fills the list with players at par, so something else,
     most likely time, has to separate them.
   - A list on the player's own device needs no server and works from disk. A shared

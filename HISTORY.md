@@ -152,3 +152,17 @@ wrong and never which flip to make.*
   independently written rule on all 200 levels, and all 200 pars still matched.
   Not tried on a phone or other browsers; the move from the old address was not
   exercised.
+
+## Era 9: More ways to play
+
+*In plain words: three new modes were chosen to build later.*
+
+29 December 2026, 1 commit.
+
+- Kept: the daily stack (FLIPSTACK-12), heavy flips (FLIPSTACK-13) and a flip
+  budget scored by pancakes in place plus good joins (FLIPSTACK-14, see
+  [docs/flip-budget.md](docs/flip-budget.md)).
+- Dropped: twins, which make the game easier; target order, which is sorting with
+  the sizes renamed; glued pancakes, which mostly shrink the stack; a pass or
+  fail flip limit and a limited spatula, which gave way to the flip budget; and a
+  second plate, which has no defined rules and needs the most interface.

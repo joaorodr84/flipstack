@@ -4,19 +4,22 @@ Every task carries an ID of the form `FLIPSTACK-<n>`. IDs are assigned once, nev
 reused, and never renumbered. Work done before the ledger (up to 1.0.0) has no ID.
 The commit for FLIPSTACK-1 calls it `FLIP-1`, the prefix at the time.
 
-**Next ID to assign: `FLIPSTACK-12`**
+**Next ID to assign: `FLIPSTACK-15`**
 
 ## Open
 
 | ID | Task | Status | Commit |
 | --- | --- | --- | --- |
-| FLIPSTACK-8 | Investigate more ways to complicate and diversify the game | open | |
 | FLIPSTACK-9 | Investigate how to make the game competitive, with high scores | open | |
+| FLIPSTACK-12 | Add the daily stack | open | |
+| FLIPSTACK-13 | Add the heavy flips mode | open | |
+| FLIPSTACK-14 | Add the flip budget mode | open | |
 
 ## Done
 
 | ID | Task | Status | Date |
 | --- | --- | --- | --- |
+| FLIPSTACK-8 | Investigate more ways to complicate and diversify the game | done | 2026-12-29 |
 | FLIPSTACK-11 | Add a "Mark bad joins" setting | done | 2026-12-29 |
 | FLIPSTACK-4 | Decide what a hint should be in this game | done | 2026-12-29 |
 | FLIPSTACK-10 | Improve the visuals of the burnt pancakes | done | 2026-12-29 |

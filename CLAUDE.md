@@ -86,6 +86,8 @@ first what it ranks, and follow Sem Travões (`server.js`, `scores.js`, `db.js`)
   database is down the server retries, the API answers 503 and the game plays on.
 - All queries use parameters (`$1`, `$2`). No player input in the SQL text.
 - Only the top 10 of each table is stored.
+- Every score stores its scoring version, set by the server, and each version is
+  ranked apart ([docs/flip-budget.md](docs/flip-budget.md)).
 - A score stores initials, score, date, country, IP address and run time. The IP
   is personal data: erase it after 30 days, never return it or log it, and show
   a privacy notice in both languages where the player enters initials.
