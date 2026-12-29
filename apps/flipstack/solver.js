@@ -81,7 +81,12 @@
     return top;
   }
 
-  const api = { isGoodJoin, badJoins, flipped, isSorted, solve, SCORING, inPlace, points, bestScore };
+  // The heavy flips mode: a flip weighs the pancakes it lifts. Raise HEAVY for any
+  // change to the weights that makes totals not comparable.
+  const HEAVY = 1;
+  const weight = (flips) => flips.reduce((sum, k) => sum + k, 0);
+
+  const api = { HEAVY, weight, isGoodJoin, badJoins, flipped, isSorted, solve, SCORING, inPlace, points, bestScore };
   if (typeof module !== "undefined") module.exports = api;
   else root.Solver = api;
 })(this);

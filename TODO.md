@@ -21,11 +21,6 @@ The priority can change at any time; the `FLIPSTACK-<n>` ID never does.
 
 ## Backlog
 
-- **FLIPSTACK-13 · [P3]** Add heavy flips: each flip costs the number of pancakes
-  lifted, and the lowest total wins. Needs its own levels and pars. solver.js
-  minimises flips, so pars need a search by weight over all stacks of that size,
-  run when the levels are made. Pick stacks where the fewest flips are not the
-  lightest. The star margins (par + 2) need retuning for weights.
 - **FLIPSTACK-9 · [P3]** Investigate how to make the game competitive, with high
   scores. A thinking task, not a build. It reopens the 2026-12-22 decision to
   have no leaderboard. Ends with the owner deciding what a score ranks, whether

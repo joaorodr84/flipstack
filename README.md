@@ -9,7 +9,8 @@ Plain HTML, CSS and JavaScript. No build step. The game lives in `apps/flipstack
 
 ## Modes
 
-Classic, Burnt, Daily (a new stack each day, the same for everyone) and Points (too few flips to sort: score the most, see [docs/flip-budget.md](docs/flip-budget.md)).
+Classic, Burnt, Daily (a new stack each day, the same for everyone), Heavy (a flip weighs the
+pancakes it lifts) and Points (too few flips to sort: score the most, see [docs/flip-budget.md](docs/flip-budget.md)).
 
 ## Run locally
 

@@ -63,6 +63,16 @@ now, not how it was built.
   Portuguese and English.
 - Points progress is saved separately, and Export, Import and the move from the
   old address carry it.
+- A fifth mode, Heavy (Pesadas in Portuguese), on the same switch: each flip
+  costs the number of pancakes it lifts and the lowest total wins, so several
+  small flips can weigh less than a few big ones. It has 39 levels of 3 to 9
+  pancakes, each with the lowest possible total as par.
+- In Heavy mode the stats show the weight instead of the flips, and undoing a
+  flip takes its weight back. 3 stars go to par and 2 to a total within a tenth
+  of par (at least 3 over), and the tagline and a new Help panel section explain
+  the mode in Portuguese and English.
+- Heavy progress is saved separately, keeping each level's lowest total, and
+  Export, Import and the move from the old address carry it.
 
 ### Fixed
 

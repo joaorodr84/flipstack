@@ -201,3 +201,19 @@ wrong and never which flip to make.*
 - In headless Edge from disk all 40 levels reached their maximum with 3 stars,
   queued flips stopped at the budget, and junk scores were refused on import.
   Not tried on a phone or played by a person.
+
+## Era 12: Heavy flips
+
+*In plain words: a mode where a big flip costs more than a small one.*
+
+29 December 2026, 1 commit.
+
+- A flip weighs the pancakes it lifts, and the lowest total wins. Weights are
+  kept under rules version 1 (`Solver.HEAVY`).
+- The 39 levels come from `tools/heavy-levels.js`, which works out the lightest
+  weight for every stack of a size at once. From 5 pancakes on, a level is only
+  taken if the fewest flips weigh more than par; only five 5-pancake stacks do.
+- 3 stars for par, 2 within a tenth of it (at least 3).
+- An independent search agreed with all 39 pars, and 33 of the levels punish
+  counting flips. In headless Edge from disk all 39 finished at par with 3
+  stars. Not tried on a phone or played by a person.

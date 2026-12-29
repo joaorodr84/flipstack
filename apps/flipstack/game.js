@@ -17,6 +17,14 @@ const TEXT = {
     burntTagline: "A maior em baixo e todos os lados queimados virados para baixo.",
     mode: "Modo", classic: "Clássico", burnt: "Queimadas", burntTitle: "Panquecas queimadas",
     burntUp: "queimada para cima",
+    heavy: "Pesadas", weight: "Peso", heavyTitle: "Viragens pesadas",
+    heavyTagline: "Cada viragem pesa as panquecas que levanta.",
+    heavyList: [
+      "Cada viragem custa o número de panquecas que levanta: virar 5 custa 5.",
+      "Ordena a pilha com o menor peso total. O par é o menor peso possível.",
+      "Às vezes várias viragens pequenas pesam menos do que poucas grandes.",
+    ],
+    heavyResult: (w, p) => `Peso ${w} (par ${p})`,
     budget: "Pontos", points: "Pontos", budgetTitle: "Pontos com viragens contadas",
     budgetTagline: "Poucas viragens, o máximo de pontos.",
     budgetList: [
@@ -64,6 +72,14 @@ const TEXT = {
     burntTagline: "Biggest at the bottom and every burnt side down.",
     mode: "Mode", classic: "Classic", burnt: "Burnt", burntTitle: "Burnt pancakes",
     burntUp: "burnt side up",
+    heavy: "Heavy", weight: "Weight", heavyTitle: "Heavy flips",
+    heavyTagline: "Each flip weighs the pancakes it lifts.",
+    heavyList: [
+      "Each flip costs the number of pancakes it lifts: flipping 5 costs 5.",
+      "Sort the stack with the lowest total weight. Par is the lowest possible.",
+      "Sometimes several small flips weigh less than a few big ones.",
+    ],
+    heavyResult: (w, p) => `Weight ${w} (par ${p})`,
     budget: "Points", points: "Points", budgetTitle: "Points on a flip budget",
     budgetTagline: "Few flips, as many points as you can.",
     budgetList: [
@@ -110,10 +126,10 @@ const TEXT = {
 
 function readSave() {
   // best and level are the classic mode's; the burnt mode keeps its own
-  const base = { best: {}, level: 0, burnt: { best: {}, level: 0 }, daily: { best: {} }, budget: { best: {}, level: 0 }, mode: "classic", seenRules: false, log: [], settings: { numbers: true, left: false, twostep: false, joins: false, lang: null } };
+  const base = { best: {}, level: 0, burnt: { best: {}, level: 0 }, daily: { best: {} }, budget: { best: {}, level: 0 }, heavy: { best: {}, level: 0 }, mode: "classic", seenRules: false, log: [], settings: { numbers: true, left: false, twostep: false, joins: false, lang: null } };
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
-    if (s && typeof s === "object") return { ...base, ...s, burnt: { ...base.burnt, ...s.burnt }, budget: { ...base.budget, ...s.budget }, settings: { ...base.settings, ...s.settings } };
+    if (s && typeof s === "object") return { ...base, ...s, burnt: { ...base.burnt, ...s.burnt }, budget: { ...base.budget, ...s.budget }, heavy: { ...base.heavy, ...s.heavy }, settings: { ...base.settings, ...s.settings } };
   } catch (e) { /* storage unavailable */ }
   return base;
 }
@@ -135,14 +151,17 @@ const isBurnt = () => save.mode === "burnt";
 const isDaily = () => save.mode === "daily";
 let today = Daily.dayKey(new Date()); // the day of the daily stack in play
 const isBudget = () => save.mode === "budget";
-const levels = () => isDaily() ? [Daily.level(today)] : isBudget() ? BUDGET_LEVELS : isBurnt() ? BURNT_LEVELS : LEVELS;
-const progress = () => isBurnt() ? save.burnt : isBudget() ? save.budget : save; // holds the level in play
+const isHeavy = () => save.mode === "heavy";
+const levels = () => isDaily() ? [Daily.level(today)] : isBudget() ? BUDGET_LEVELS : isHeavy() ? HEAVY_LEVELS : isBurnt() ? BURNT_LEVELS : LEVELS;
+const progress = () => isBurnt() ? save.burnt : isBudget() ? save.budget : isHeavy() ? save.heavy : save; // holds the level in play
 const savedLevel = () => isDaily() ? 0 : progress().level;
 const record = (i) => isDaily() ? save.daily.best[Daily.VERSION]?.[today]
-  : isBudget() ? save.budget.best[Solver.SCORING]?.[i] : progress().best[i];
+  : isBudget() ? save.budget.best[Solver.SCORING]?.[i]
+  : isHeavy() ? save.heavy.best[Solver.HEAVY]?.[i] : progress().best[i];
 function setRecord(i, value) {
   if (isDaily()) mergeDaily(save, { best: { [Daily.VERSION]: { [today]: value } } });
   else if (isBudget()) mergeBudget(save, { best: { [Solver.SCORING]: { [i]: value } } });
+  else if (isHeavy()) mergeHeavy(save, { best: { [Solver.HEAVY]: { [i]: value } } });
   else progress().best[i] = value;
 }
 // the best reached in this attempt: the flips taken back no longer count
@@ -159,6 +178,7 @@ let levelIndex = 0;
 let stack = [];        // sizes, top first; negative = burnt side up
 let els = new Map();   // size -> element
 let history = [];
+let lifted = [];       // the size of each flip in history
 let aim = 0;           // number of pancakes the spatula is under; 0 = none
 let lastAim = 2;
 let won = false;
@@ -235,7 +255,7 @@ function load(index) {
   levelIndex = Math.max(0, Math.min(levels().length - 1, index));
   const level = levels()[levelIndex];
   stack = level.stack.slice();
-  history = []; queue = []; won = false; busy = false;
+  history = []; lifted = []; queue = []; won = false; busy = false;
   stackEl.innerHTML = "";
   els = new Map(stack.map(Math.abs).map((size) => {
     const el = document.createElement("div");
@@ -259,7 +279,8 @@ function updateHud() {
   const [, month, day] = today.split("-");
   $("level-label").textContent = isDaily() ? T().day : T().level;
   $("level-num").textContent = isDaily() ? `${day}/${month}` : `${levelIndex + 1}/${levels().length}`;
-  $("flips").textContent = history.length;
+  $("flips-label").textContent = isHeavy() ? T().weight : T().flips;
+  $("flips").textContent = isHeavy() ? Solver.weight(lifted) : history.length;
   const level = levels()[levelIndex];
   if (isBudget()) $("flips").textContent = `${history.length}/${level.flips}`;
   $("par-label").textContent = isBudget() ? T().points : "Par";
@@ -292,6 +313,7 @@ function flip(k) {
   if (busy) { queue.push(k); return; }
   setAim(0);
   history.push(stack.slice());
+  lifted.push(k);
   lastAim = k;
   apply(Solver.flipped(stack, k, isBurnt()), k);
   log("flip", { k });
@@ -334,6 +356,7 @@ function undo() {
   queue = []; won = false;
   $("win").classList.add("hidden");
   const prev = history.pop();
+  lifted.pop();
   // the flip size is the deepest position that differs
   let k = prev.length;
   while (k > 0 && prev[k - 1] === stack[k - 1]) k--;
@@ -342,8 +365,10 @@ function undo() {
 }
 
 const starsFor = (flips, par) => flips <= par ? 3 : flips <= par + 2 ? 2 : 1;
-// the stars for a record: fewest flips, or most points in the flip budget mode
+// the stars for a record: fewest flips, least weight or most points
 function starsOf(value, level) {
+  // weights are larger than flip counts, so the second star has a wider margin
+  if (isHeavy()) return value <= level.par ? 3 : value <= level.par + Math.max(3, Math.round(level.par / 10)) ? 2 : 1;
   if (!isBudget()) return starsFor(value, level.par);
   const max = maxScore(level);
   return value >= max ? 3 : value >= max - 2 ? 2 : 1;
@@ -355,14 +380,14 @@ function finish() {
   setAim(0);
   const level = levels()[levelIndex];
   const flips = history.length, best = record(levelIndex);
-  const value = isBudget() ? attemptScore() : flips;
+  const value = isBudget() ? attemptScore() : isHeavy() ? Solver.weight(lifted) : flips;
   const stars = starsOf(value, level);
   if (best === undefined || (isBudget() ? value > best : value < best)) setRecord(levelIndex, value);
-  log("win", { flips, stars, ...(isBudget() && { score: value, scoring: Solver.SCORING }) });
+  log("win", { flips, stars, ...(isHeavy() && { weight: value }), ...(isBudget() && { score: value, scoring: Solver.SCORING }) });
   updateHud();
   $("win-title").textContent = isBudget() ? T().outOfFlips : T().solved;
   $("win-stars").textContent = starText(stars);
-  $("win-text").textContent = isBudget() ? T().scored(value, maxScore(level)) : T().result(flips, level.par);
+  $("win-text").textContent = isBudget() ? T().scored(value, maxScore(level)) : isHeavy() ? T().heavyResult(value, level.par) : T().result(flips, level.par);
   $("win-next").classList.toggle("hidden", levelIndex === levels().length - 1);
   $("win").classList.remove("hidden");
   $("win-next").focus();
@@ -465,6 +490,7 @@ function applySettings() {
   $("burnt-list").innerHTML = items(T().burntList);
   $("daily-list").innerHTML = items(T().dailyList);
   $("budget-list").innerHTML = items(T().budgetList);
+  $("heavy-list").innerHTML = items(T().heavyList);
   $("modes").setAttribute("aria-label", T().mode);
   applyMode();
   stage.classList.toggle("no-numbers", !s.numbers);
@@ -491,7 +517,7 @@ for (const [id, name] of [["set-numbers", "numbers"], ["set-left", "left"], ["se
 /* ---------- modes ---------- */
 
 function applyMode() {
-  $("tagline").textContent = isDaily() ? T().dailyTagline : isBudget() ? T().budgetTagline : isBurnt() ? T().burntTagline : T().tagline;
+  $("tagline").textContent = isDaily() ? T().dailyTagline : isBudget() ? T().budgetTagline : isHeavy() ? T().heavyTagline : isBurnt() ? T().burntTagline : T().tagline;
   document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === save.mode)));
 }
 
@@ -508,8 +534,8 @@ document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("clic
 
 // The play log is not exported: it never leaves the device.
 function exportData() {
-  const { best, level, burnt, daily, budget, mode, seenRules, settings } = save;
-  const file = new Blob([JSON.stringify({ app: SAVE_KEY, best, level, burnt, daily, budget, mode, seenRules, settings })], { type: "application/json" });
+  const { best, level, burnt, daily, budget, heavy, mode, seenRules, settings } = save;
+  const file = new Blob([JSON.stringify({ app: SAVE_KEY, best, level, burnt, daily, budget, heavy, mode, seenRules, settings })], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(file);
   a.download = "flipstack-save.json";
@@ -530,16 +556,21 @@ function importData(text) {
   const freshDaily = Object.keys(save.daily.best).length === 0;
   const freshBudget = Object.keys(save.budget.best).length === 0;
   const budget = isObject(data.budget) ? data.budget : {};
+  const freshHeavy = Object.keys(save.heavy.best).length === 0;
+  const heavy = isObject(data.heavy) ? data.heavy : {};
   mergeBest(save, data.best);
   mergeBest(save.burnt, burnt.best, BURNT_LEVELS);
   mergeDaily(save, data.daily);
   mergeBudget(save, budget);
+  mergeHeavy(save, heavy);
   mergeSettings(save, data.settings);
   // where they were: in each mode, only if they have solved nothing in it here
   if (fresh && Number.isInteger(data.level) && LEVELS[data.level]) save.level = data.level;
   if (freshBurnt && Number.isInteger(burnt.level) && BURNT_LEVELS[burnt.level]) save.burnt.level = burnt.level;
   if (freshBudget && Number.isInteger(budget.level) && BUDGET_LEVELS[budget.level]) save.budget.level = budget.level;
-  if (fresh && freshBurnt && freshDaily && freshBudget && ["classic", "burnt", "daily", "budget"].includes(data.mode)) save.mode = data.mode;
+  if (freshHeavy && Number.isInteger(heavy.level) && HEAVY_LEVELS[heavy.level]) save.heavy.level = heavy.level;
+  const untouched = fresh && freshBurnt && freshDaily && freshBudget && freshHeavy;
+  if (untouched && ["classic", "burnt", "daily", "budget", "heavy"].includes(data.mode)) save.mode = data.mode;
   applySettings();
   // reload only if that moved them, so a level in play is not restarted
   if (savedLevel() !== levelIndex || save.mode !== wasMode) load(savedLevel());

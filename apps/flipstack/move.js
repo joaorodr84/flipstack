@@ -32,16 +32,25 @@ function mergeDaily(save, from) {
   save.daily = { best: { ...save.daily?.best, [version]: latest } };
 }
 
-// The flip budget scores, by scoring version and then by level. The higher wins.
-function mergeBudget(save, from) {
-  const version = Solver.SCORING;
-  const mine = { ...save.budget?.best?.[version] };
-  for (const [key, score] of Object.entries(from?.best?.[version] || {})) {
-    const level = BUDGET_LEVELS[key];
-    if (!level || !Number.isInteger(score) || score < 0 || score > Solver.bestScore(level.stack, level.flips)) continue;
-    if (!(mine[key] >= score)) mine[key] = score;
+// Records of a mode kept by rules version and then by level.
+function mergeVersioned(save, mode, version, from, wins) {
+  const mine = { ...save[mode]?.best?.[version] };
+  for (const [key, value] of Object.entries(from?.best?.[version] || {})) {
+    if (Number.isInteger(value) && wins(key, value, mine[key])) mine[key] = value;
   }
-  save.budget = { level: 0, ...save.budget, best: { ...save.budget?.best, [version]: mine } };
+  save[mode] = { level: 0, ...save[mode], best: { ...save[mode]?.best, [version]: mine } };
+}
+// flip budget: more points win, up to what the level allows
+function mergeBudget(save, from) {
+  mergeVersioned(save, "budget", Solver.SCORING, from, (key, score, old) => {
+    const level = BUDGET_LEVELS[key];
+    return !!level && score >= 0 && score <= Solver.bestScore(level.stack, level.flips) && !(old >= score);
+  });
+}
+// heavy flips: less weight wins, down to par
+function mergeHeavy(save, from) {
+  mergeVersioned(save, "heavy", Solver.HEAVY, from, (key, total, old) =>
+    !!HEAVY_LEVELS[key] && total >= HEAVY_LEVELS[key].par && !(old <= total));
 }
 
 (function () {
@@ -62,7 +71,7 @@ function mergeBudget(save, from) {
     probe.onload = () => {
       const s = read(); // read now, to include anything played while waiting
       // the play log stays behind: too big for an address, and nothing reads it
-      const data = s && { best: s.best, level: s.level, burnt: s.burnt, daily: s.daily, budget: s.budget, mode: s.mode, seenRules: s.seenRules, settings: s.settings };
+      const data = s && { best: s.best, level: s.level, burnt: s.burnt, daily: s.daily, budget: s.budget, heavy: s.heavy, mode: s.mode, seenRules: s.seenRules, settings: s.settings };
       location.replace(NEW_HOME + (data ? "#save=" + encodeURIComponent(JSON.stringify(data)) : ""));
     };
     probe.src = NEW_HOME + "icons/icon-16.png";
@@ -81,13 +90,15 @@ function mergeBudget(save, from) {
     mergeBest(save.burnt, burnt.best, BURNT_LEVELS);
     mergeDaily(save, moved.daily);
     mergeBudget(save, moved.budget);
+    mergeHeavy(save, moved.heavy);
     if (moved.seenRules === true) save.seenRules = true;
     // where they were and how they like it: only if they have not played here yet
     if (!mine) {
       if (Number.isInteger(moved.level) && LEVELS[moved.level]) save.level = moved.level;
       if (Number.isInteger(burnt.level) && BURNT_LEVELS[burnt.level]) save.burnt.level = burnt.level;
       if (BUDGET_LEVELS[moved.budget?.level]) save.budget.level = Number(moved.budget.level);
-      if (["burnt", "daily", "budget"].includes(moved.mode)) save.mode = moved.mode;
+      if (HEAVY_LEVELS[moved.heavy?.level]) save.heavy.level = Number(moved.heavy.level);
+      if (["burnt", "daily", "budget", "heavy"].includes(moved.mode)) save.mode = moved.mode;
       mergeSettings(save, moved.settings);
     }
     localStorage.setItem(KEY, JSON.stringify(save));
