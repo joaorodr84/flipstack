@@ -21,6 +21,7 @@ const TEXT = {
       "Cada panqueca tem um lado queimado. Virar também vira cada panqueca ao contrário.",
       "Ordena por tamanho, com todos os lados queimados para baixo. O número escuro marca uma panqueca com o queimado para cima.",
       "Aqui vale a pena virar só a panqueca de cima: muda-lhe o lado.",
+      "Aqui, uma boa junção são duas que estão em ordem com os lados queimados para baixo, ou que ficariam se virassem juntas.",
       "Este modo tem níveis, pares e recordes próprios.",
     ],
     level: "Nível", flips: "Viragens", best: "Recorde",
@@ -28,7 +29,7 @@ const TEXT = {
     levels: "Níveis", rules: "Ajuda", close: "Fechar", retry: "Repetir", next: "Seguinte →",
     help: "Toca numa panqueca para virar. Teclado: ↑ ↓ e Espaço · Z desfaz · R reinicia",
     rulesTitle: "Como jogar", settings: "Definições", language: "Idioma", version: "Versão",
-    numbers: "Mostrar números", left: "Espátula à esquerda", twostep: "Confirmar antes de virar",
+    numbers: "Mostrar números", left: "Espátula à esquerda", twostep: "Confirmar antes de virar", joins: "Marcar más junções",
     data: "Os teus dados", exportData: "Exportar", importData: "Importar",
     imported: "Dados importados.", badFile: "Este ficheiro não é um jogo guardado do FlipStack. Nada mudou.",
     solved: "Pilha ordenada!", result: (f, p) => `${f} ${f === 1 ? "viragem" : "viragens"} (par ${p})`,
@@ -39,6 +40,7 @@ const TEXT = {
       "Prime uma panqueca para apontar a espátula e larga para virar essa panqueca e todas as de cima.",
       "Arrasta para cima ou para baixo para ajustar. Arrasta para o lado para cancelar.",
       "O par é o menor número de viragens possível.",
+      "A definição «Marcar más junções» mostra onde duas vizinhas, ou a panqueca de baixo e o prato, não têm tamanhos seguidos. Cada viragem corrige no máximo uma, mas às vezes é preciso virar sem corrigir nenhuma.",
     ],
   },
   en: {
@@ -50,6 +52,7 @@ const TEXT = {
       "Every pancake has one burnt side. A flip also turns each pancake it lifts over.",
       "Sort by size with every burnt side down. A dark number marks a pancake with its burnt side up.",
       "Here flipping the top pancake alone is a real move: it turns it over.",
+      "Here a good join is two that are in order with both burnt sides down, or would be if turned over together.",
       "This mode has its own levels, pars and best scores.",
     ],
     level: "Level", flips: "Flips", best: "Best",
@@ -57,7 +60,7 @@ const TEXT = {
     levels: "Levels", rules: "Help", close: "Close", retry: "Retry", next: "Next →",
     help: "Tap a pancake to flip. Keyboard: ↑ ↓ and Space · Z undo · R restart",
     rulesTitle: "How to play", settings: "Settings", language: "Language", version: "Version",
-    numbers: "Show numbers", left: "Spatula on the left", twostep: "Confirm before flipping",
+    numbers: "Show numbers", left: "Spatula on the left", twostep: "Confirm before flipping", joins: "Mark bad joins",
     data: "Your data", exportData: "Export", importData: "Import",
     imported: "Data imported.", badFile: "This file is not a FlipStack save. Nothing changed.",
     solved: "Stack sorted!", result: (f, p) => `${f} ${f === 1 ? "flip" : "flips"} (par ${p})`,
@@ -68,13 +71,14 @@ const TEXT = {
       "Press a pancake to aim the spatula, release to flip it together with everything above.",
       "Drag up or down to adjust. Drag sideways to cancel.",
       "Par is the fewest flips possible.",
+      "The \"Mark bad joins\" setting shows where two neighbours, or the bottom pancake and the plate, are not consecutive sizes. A flip fixes at most one, but sometimes you must flip without fixing any.",
     ],
   },
 };
 
 function readSave() {
   // best and level are the classic mode's; the burnt mode keeps its own
-  const base = { best: {}, level: 0, burnt: { best: {}, level: 0 }, mode: "classic", seenRules: false, log: [], settings: { numbers: true, left: false, twostep: false, lang: null } };
+  const base = { best: {}, level: 0, burnt: { best: {}, level: 0 }, mode: "classic", seenRules: false, log: [], settings: { numbers: true, left: false, twostep: false, joins: false, lang: null } };
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
     if (s && typeof s === "object") return { ...base, ...s, burnt: { ...base.burnt, ...s.burnt }, settings: { ...base.settings, ...s.settings } };
@@ -136,6 +140,18 @@ function layout() {
     el.style.top = `${i * h}px`;
     el.style.zIndex = 2 * (n - i); // upper pancakes rest on the lower ones
     el.style.width = `${Math.round(stackEl.clientWidth * (0.46 + (0.54 * (size - 1)) / Math.max(1, n - 1)))}px`;
+  });
+  markJoins();
+}
+
+// Marks each bad join on the pancake above it, the lowest one's on the plate.
+function markJoins() {
+  const n = stack.length;
+  stack.forEach((v, i) => {
+    const below = i + 1 < n ? stack[i + 1] : n + 1;
+    const bad = save.settings.joins && !Solver.isGoodJoin(v, below, isBurnt());
+    els.get(Math.abs(v)).classList.toggle("bad", bad && i + 1 < n);
+    if (i + 1 === n) $("plate").classList.toggle("bad", bad);
   });
 }
 
@@ -378,10 +394,12 @@ function applySettings() {
   $("set-numbers").checked = s.numbers;
   $("set-left").checked = s.left;
   $("set-twostep").checked = s.twostep;
+  $("set-joins").checked = s.joins;
+  markJoins();
   $("set-lang").value = s.lang;
 }
 
-for (const [id, name] of [["set-numbers", "numbers"], ["set-left", "left"], ["set-twostep", "twostep"], ["set-lang", "lang"]]) {
+for (const [id, name] of [["set-numbers", "numbers"], ["set-left", "left"], ["set-twostep", "twostep"], ["set-joins", "joins"], ["set-lang", "lang"]]) {
   $(id).addEventListener("change", (e) => {
     save.settings[name] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
     writeSave();

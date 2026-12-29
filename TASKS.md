@@ -12,12 +12,12 @@ The commit for FLIPSTACK-1 calls it `FLIP-1`, the prefix at the time.
 | --- | --- | --- | --- |
 | FLIPSTACK-8 | Investigate more ways to complicate and diversify the game | open | |
 | FLIPSTACK-9 | Investigate how to make the game competitive, with high scores | open | |
-| FLIPSTACK-11 | Add a "Mark bad joins" setting | open | |
 
 ## Done
 
 | ID | Task | Status | Date |
 | --- | --- | --- | --- |
+| FLIPSTACK-11 | Add a "Mark bad joins" setting | done | 2026-12-29 |
 | FLIPSTACK-4 | Decide what a hint should be in this game | done | 2026-12-29 |
 | FLIPSTACK-10 | Improve the visuals of the burnt pancakes | done | 2026-12-29 |
 | FLIPSTACK-7 | Add the burnt pancake game mode | done | 2026-12-29 |

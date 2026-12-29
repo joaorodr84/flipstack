@@ -21,13 +21,6 @@ The priority can change at any time; the `FLIPSTACK-<n>` ID never does.
 
 ## Backlog
 
-- **FLIPSTACK-11 · [P3]** Add a "Mark bad joins" setting, the only hint the game
-  has (decided in FLIPSTACK-4). Off by default, no effect on stars, never suggests
-  a flip. It marks neighbours, the bottom pancake and the plate included, whose
-  sizes are not consecutive; in burnt mode they must also face the right way.
-  Needs the label and a Help line in both languages, and the new key in
-  `mergeSettings` (`move.js`), or import and the move from the old address drop
-  it. The marks can start from the code removed in 1f25f51.
 - **FLIPSTACK-8 · [P4]** Investigate more ways to complicate and diversify the
   game. A thinking task, not a build. Choose which ideas are worth having, and
   add a task for each. Burnt pancakes are already FLIPSTACK-7. Starting list:

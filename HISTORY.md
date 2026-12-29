@@ -130,7 +130,7 @@ must end up facing down.*
 *In plain words: the game will have one hint, which shows where the stack is
 wrong and never which flip to make.*
 
-29 December 2026, 1 commit.
+29 December 2026, 2 commits.
 
 - The owner accepted one hint: an optional "Mark bad joins" setting, off by
   default, with no star cost, that never makes or suggests a move. A bad join is
@@ -144,3 +144,11 @@ wrong and never which flip to make.*
   1-star cap was reset by Restart; a "can still make par" signal, because Undo
   takes the flip off the count, so trial and error gets 3 stars; and no hint at
   all, which loses the one aid that explains how to think about the puzzle.
+- The setting was then built (FLIPSTACK-11): a red bar between two neighbours
+  and a red glow under the bottom pancake, with the rule in
+  `Solver.isGoodJoin`, shared with the par solver so the two cannot disagree. In
+  burnt mode a good join is two in order with burnt sides down, or that would be
+  if turned over together. In headless Edge from disk the marks matched an
+  independently written rule on all 200 levels, and all 200 pars still matched.
+  Not tried on a phone or other browsers; the move from the old address was not
+  exercised.

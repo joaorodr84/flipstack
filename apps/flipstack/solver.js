@@ -5,13 +5,17 @@
 (function (root) {
   // A join is good between neighbours of consecutive sizes. Burnt, they must also
   // face the same way, the right way round, so the difference keeps its sign.
-  // Either way one flip changes one join, so the count never overestimates.
+  function isGoodJoin(above, below, burnt) {
+    return (burnt ? below - above : Math.abs(above - below)) === 1;
+  }
+
+  // One flip changes one join, so the count never overestimates the flips left.
   function badJoins(s, burnt) {
     const n = s.length;
     let g = 0;
     for (let i = 0; i < n; i++) {
       const below = i + 1 < n ? s[i + 1] : n + 1;
-      if ((burnt ? below - s[i] : Math.abs(s[i] - below)) !== 1) g++;
+      if (!isGoodJoin(s[i], below, burnt)) g++;
     }
     return g;
   }
@@ -59,7 +63,7 @@
     }
   }
 
-  const api = { badJoins, flipped, isSorted, solve };
+  const api = { isGoodJoin, badJoins, flipped, isSorted, solve };
   if (typeof module !== "undefined") module.exports = api;
   else root.Solver = api;
 })(this);

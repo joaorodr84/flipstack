@@ -1,6 +1,6 @@
 :root {
   --bg1: #2a2540; --bg2: #14121d; --fg: #f4eedd; --muted: #a9a3bd;
-  --accent: #f0a93b; --panel: #2f2b47; --btn: #403b5e;
+  --accent: #f0a93b; --panel: #2f2b47; --btn: #403b5e; --bad: #ff7a6b;
   --row: 34px;
 }
 * { box-sizing: border-box; }
@@ -42,10 +42,15 @@ header p { margin: 2px 0 8px; color: var(--muted); font-size: 0.85rem; }
 }
 .pancake.burnt-up span { background: rgba(24, 12, 6, 0.9); color: #ffe9c2; box-shadow: 0 0 0 1.5px #ffe9c2; }
 .pancake.aimed { margin-top: -7px; filter: brightness(1.1) saturate(1.1); }
+.pancake.bad::after {
+  content: ""; position: absolute; left: 22%; right: 22%; top: 50px; height: 3px;
+  background: var(--bad); border-radius: 2px; box-shadow: 0 0 6px var(--bad);
+}
 .no-numbers .pancake span { visibility: hidden; }
 #plate { position: relative; z-index: 0; height: 70px; margin: -36px 56px 0 2px; pointer-events: none; }
 .left #plate { margin: -36px 2px 0 56px; }
 #plate svg { display: block; width: 100%; height: 100%; }
+#plate.bad { filter: drop-shadow(0 -4px 3px var(--bad)); }
 
 /* The wooden handle waits at the side; the steel blade slides out from it to aim. */
 #spatula {

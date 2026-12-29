@@ -13,7 +13,7 @@ function mergeBest(save, from, levels = LEVELS) {
 }
 function mergeSettings(save, from) {
   const s = from || {};
-  for (const name of ["numbers", "left", "twostep"]) {
+  for (const name of ["numbers", "left", "twostep", "joins"]) {
     if (typeof s[name] === "boolean") save.settings[name] = s[name];
   }
   if (s.lang === "pt" || s.lang === "en") save.settings.lang = s.lang;

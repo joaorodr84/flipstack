@@ -34,6 +34,13 @@ now, not how it was built.
   mode, both in Portuguese and English.
 - Burnt progress is saved separately, and Export, Import and the move from the
   old GitHub Pages address carry it. Old saves and older export files still work.
+- A "Mark bad joins" setting ("Marcar más junções" in Portuguese) in the Help
+  panel, off by default. It puts a red bar between two neighbouring pancakes that
+  are not consecutive sizes, and a red glow on the plate if the bottom pancake is
+  not the biggest. In Burnt mode a good join is two that are in order with burnt
+  sides down, or would be if turned over together. It never suggests a flip and
+  does not affect stars, the Help panel explains it in both languages, and Export,
+  Import and the move from the old address keep it.
 
 ### Fixed
 
