@@ -58,3 +58,18 @@ what a hint should be.*
   solver stays, because the pars are computed with it.
 - Checked in headless Edge from disk. The Portuguese text was not viewed on
   screen.
+
+## Era 5: Stars
+
+*In plain words: the levels screen shows how well each level was solved.*
+
+29 December 2026, 1 commit.
+
+- Each solved level shows its stars, worked out from the fewest flips
+  (`save.best`) and the par by the same `starsFor()` the win card uses, so
+  progress already made gets them and the save format is unchanged.
+- Storing stars in the save was rejected. The one difference: a level once solved
+  after two hints was awarded 1 star, which was not recorded, so it shows the
+  stars its flips deserve.
+- Checked in headless Edge from disk with a seeded save. The Portuguese label was
+  not checked.

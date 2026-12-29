@@ -5,6 +5,14 @@ now, not how it was built.
 
 ## [Unreleased]
 
+### Added
+
+- The levels screen shows the stars earned on each solved level, out of 3, based
+  on the fewest flips it was solved in, so progress already made shows them too,
+  and screen readers announce the level and its stars in Portuguese and English.
+  A level once held to 1 star for using two hints shows the stars its flips
+  deserve.
+
 ### Fixed
 
 - Pointing at the top pancake, by hovering, pressing or dragging onto it, leaves

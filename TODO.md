@@ -27,14 +27,6 @@ The priority can change at any time; the `FLIPSTACK-<n>` ID never does.
   at 1 star. Work out what a hint should teach or give away, what it should cost,
   and whether the game wants one at all. Ends in a decision, plus a new task if
   something is to be built.
-- **FLIPSTACK-5 · [P2]** Show the stars earned on the levels screen. The levels
-  screen only marks a level as solved. Each solved level should also show how
-  many of the 3 stars it earned, taking the best result so far.
-
-  The save keeps only the fewest flips per level (`save.best`), so the stars can be
-  worked out from that and the par, and progress already made gets them too. The
-  one difference: a level solved after two hints was awarded 1 star, which the save
-  did not record, so it would show the stars its flips deserve.
 - **FLIPSTACK-6 · [P3]** Export and import game data. Let a player take their
   progress and settings out of the game and load them back, on another browser
   or device or after clearing the browser's data.

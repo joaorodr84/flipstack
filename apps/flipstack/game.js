@@ -21,6 +21,7 @@ const TEXT = {
     numbers: "Mostrar números", left: "Espátula à esquerda", twostep: "Confirmar antes de virar",
     solved: "Pilha ordenada!", result: (f, p) => `${f} ${f === 1 ? "viragem" : "viragens"} (par ${p})`,
     order: (s) => `De cima para baixo: ${s}`,
+    levelStars: (l, s) => `Nível ${l}, ${s} de 3 estrelas`,
     list: [
       "Ordena a pilha: a menor panqueca em cima, a maior junto ao prato.",
       "Prime uma panqueca para apontar a espátula e larga para virar essa panqueca e todas as de cima.",
@@ -38,6 +39,7 @@ const TEXT = {
     numbers: "Show numbers", left: "Spatula on the left", twostep: "Confirm before flipping",
     solved: "Stack sorted!", result: (f, p) => `${f} ${f === 1 ? "flip" : "flips"} (par ${p})`,
     order: (s) => `Top to bottom: ${s}`,
+    levelStars: (l, s) => `Level ${l}, ${s} of 3 stars`,
     list: [
       "Sort the stack: smallest pancake on top, biggest next to the plate.",
       "Press a pancake to aim the spatula, release to flip it together with everything above.",
@@ -207,17 +209,20 @@ function undo() {
   apply(prev, k);
 }
 
+const starsFor = (flips, par) => flips <= par ? 3 : flips <= par + 2 ? 2 : 1;
+const starText = (n) => "★".repeat(n) + "☆".repeat(3 - n);
+
 function finish() {
   won = true; queue = [];
   setAim(0);
   const flips = history.length, par = LEVELS[levelIndex].par;
-  const stars = flips <= par ? 3 : flips <= par + 2 ? 2 : 1;
+  const stars = starsFor(flips, par);
   const best = save.best[levelIndex];
   if (!best || flips < best) save.best[levelIndex] = flips;
   log("win", { flips, stars });
   updateHud();
   $("win-title").textContent = T().solved;
-  $("win-stars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+  $("win-stars").textContent = starText(stars);
   $("win-text").textContent = T().result(flips, par);
   $("win-next").classList.toggle("hidden", levelIndex === LEVELS.length - 1);
   $("win").classList.remove("hidden");
@@ -340,7 +345,12 @@ function openLevels() {
   LEVELS.forEach((l, i) => {
     const b = document.createElement("button");
     b.textContent = i + 1;
-    if (save.best[i]) b.classList.add("done");
+    if (save.best[i]) {
+      const stars = starsFor(save.best[i], l.par);
+      b.classList.add("done");
+      b.insertAdjacentHTML("beforeend", `<small aria-hidden="true">${starText(stars)}</small>`);
+      b.setAttribute("aria-label", T().levelStars(i + 1, stars));
+    }
     if (i === levelIndex) b.classList.add("current");
     b.addEventListener("click", () => { closeModals(); load(i); });
     grid.appendChild(b);

@@ -85,6 +85,7 @@ fieldset label { display: block; padding: 6px 0; }
 #level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; }
 #level-grid button { padding: 8px 0; }
 #level-grid button.done { background: #3b5a45; }
+#level-grid small { display: block; font-size: 0.7rem; line-height: 1; color: var(--accent); }
 #level-grid button.current { box-shadow: 0 0 0 2px var(--accent); }
 .hidden { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
