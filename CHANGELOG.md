@@ -49,6 +49,20 @@ now, not how it was built.
   explain the mode in Portuguese and English.
 - Each day's fewest flips is saved apart from the level bests, for the last 60
   days, and Export, Import and the move from the old address carry it.
+- A fourth mode, Points (Pontos in Portuguese), on the same switch: 40 levels of
+  6 to 10 pancakes with only 2 to 4 flips, too few to sort the stack, so the aim
+  is to score as many points as possible. One point goes to each pancake where it
+  would be in the sorted stack (it turns gold) and one to each pair of neighbours
+  with consecutive sizes, the biggest next to the plate included (green bar), in
+  place of the "Mark bad joins" marks.
+- In Points mode the score is the best total reached in the attempt, so undoing a
+  flip also undoes its points, and the level ends when the flips run out. 3 stars
+  go to the true maximum and 2 to a score within 2 points of it. The stats show
+  the flips used out of those allowed and the points, a line under the stack adds
+  them up, and the tagline and a new Help panel section explain the mode in
+  Portuguese and English.
+- Points progress is saved separately, and Export, Import and the move from the
+  old address carry it.
 
 ### Fixed
 

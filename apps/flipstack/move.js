@@ -32,6 +32,18 @@ function mergeDaily(save, from) {
   save.daily = { best: { ...save.daily?.best, [version]: latest } };
 }
 
+// The flip budget scores, by scoring version and then by level. The higher wins.
+function mergeBudget(save, from) {
+  const version = Solver.SCORING;
+  const mine = { ...save.budget?.best?.[version] };
+  for (const [key, score] of Object.entries(from?.best?.[version] || {})) {
+    const level = BUDGET_LEVELS[key];
+    if (!level || !Number.isInteger(score) || score < 0 || score > Solver.bestScore(level.stack, level.flips)) continue;
+    if (!(mine[key] >= score)) mine[key] = score;
+  }
+  save.budget = { level: 0, ...save.budget, best: { ...save.budget?.best, [version]: mine } };
+}
+
 (function () {
   const KEY = "flipstack.v1";
   const NEW_HOME = "https://jogar.deficientezinho.pt/flipstack/";
@@ -50,7 +62,7 @@ function mergeDaily(save, from) {
     probe.onload = () => {
       const s = read(); // read now, to include anything played while waiting
       // the play log stays behind: too big for an address, and nothing reads it
-      const data = s && { best: s.best, level: s.level, burnt: s.burnt, daily: s.daily, mode: s.mode, seenRules: s.seenRules, settings: s.settings };
+      const data = s && { best: s.best, level: s.level, burnt: s.burnt, daily: s.daily, budget: s.budget, mode: s.mode, seenRules: s.seenRules, settings: s.settings };
       location.replace(NEW_HOME + (data ? "#save=" + encodeURIComponent(JSON.stringify(data)) : ""));
     };
     probe.src = NEW_HOME + "icons/icon-16.png";
@@ -68,12 +80,14 @@ function mergeDaily(save, from) {
     save.burnt = { best: {}, level: 0, ...save.burnt };
     mergeBest(save.burnt, burnt.best, BURNT_LEVELS);
     mergeDaily(save, moved.daily);
+    mergeBudget(save, moved.budget);
     if (moved.seenRules === true) save.seenRules = true;
     // where they were and how they like it: only if they have not played here yet
     if (!mine) {
       if (Number.isInteger(moved.level) && LEVELS[moved.level]) save.level = moved.level;
       if (Number.isInteger(burnt.level) && BURNT_LEVELS[burnt.level]) save.burnt.level = burnt.level;
-      if (moved.mode === "burnt" || moved.mode === "daily") save.mode = moved.mode;
+      if (BUDGET_LEVELS[moved.budget?.level]) save.budget.level = Number(moved.budget.level);
+      if (["burnt", "daily", "budget"].includes(moved.mode)) save.mode = moved.mode;
       mergeSettings(save, moved.settings);
     }
     localStorage.setItem(KEY, JSON.stringify(save));

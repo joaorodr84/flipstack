@@ -1,6 +1,7 @@
 # Flip budget mode (FLIPSTACK-14)
 
-Decided with the owner on 29 December 2026. Not built.
+Decided with the owner on 29 December 2026 and built the same day, as the Points
+mode. Its 40 levels come from `tools/budget-levels.js`.
 
 ## The game
 
@@ -23,7 +24,7 @@ A sorted stack of n pancakes scores 2n. Example, from top to bottom:
 | After flipping the top 3: 1, 2, 3, 5, 4 | 3 | 3 | 6 |
 
 - The score is the **best total reached at any moment** within the flips, the
-  starting stack included.
+  starting stack included. Undoing a flip also undoes its points.
 - The device finds the true maximum by trying every line of flips, and shows it
   at the end.
 - Light up the pancakes that are in place, and mark the joined pairs.
@@ -73,7 +74,8 @@ and weights (doubling position is only a little harder and is harder to explain;
 doubling neighbors is easier).
 
 This shows that the obvious shortcuts do not work, not that the mode is fun.
-Build a rough version and play about ten stacks before making the levels.
+The first levels were made without that play test, so play some before a
+release.
 
 ## Test stacks
 

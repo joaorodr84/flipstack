@@ -182,3 +182,22 @@ wrong and never which flip to make.*
 - Played in headless Edge from disk: same stack after a reload, the record kept
   apart from the classic ones, junk dates and impossible flip counts refused on
   import. Not tried on a phone or through the move from the old address.
+
+## Era 11: The flip budget
+
+*In plain words: a mode with too few flips to sort, where points decide.*
+
+29 December 2026, 1 commit.
+
+- A point for each pancake in its place and one for each good join; the score is
+  the best reached in the attempt. Undoing a flip undoes its points: keeping
+  them would let a player try every line and collect the maximum.
+- The 40 levels come from `tools/budget-levels.js`: 6 to 10 pancakes, 2 to 4
+  flips, each needing at least 2 more flips to sort, with at least 3 points to
+  gain and rarely won by taking the best next flip. They were made before anyone
+  played the mode, which the design had advised against.
+- Scores are saved under scoring version 1 (`Solver.SCORING`). The device finds
+  the maximum itself. 3 stars for the maximum, 2 within 2 points of it.
+- In headless Edge from disk all 40 levels reached their maximum with 3 stars,
+  queued flips stopped at the budget, and junk scores were refused on import.
+  Not tried on a phone or played by a person.

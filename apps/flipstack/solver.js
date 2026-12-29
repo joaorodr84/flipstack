@@ -63,7 +63,25 @@
     }
   }
 
-  const api = { isGoodJoin, badJoins, flipped, isSorted, solve };
+  // The flip budget mode's points: one for each pancake where it would be in the
+  // sorted stack, one for each good join. Raise SCORING for any change that makes
+  // scores not comparable: saved scores are kept and ranked apart by it.
+  const SCORING = 1;
+  const inPlace = (s) => s.filter((v, i) => v === i + 1).length;
+  const points = (s) => inPlace(s) + s.length - badJoins(s);
+
+  /* The most points reached at any moment in any line of up to that many flips. */
+  function bestScore(stack, flips) {
+    let top = 0;
+    (function search(s, left, last) {
+      top = Math.max(top, points(s));
+      if (!left) return;
+      for (let k = 2; k <= s.length; k++) if (k !== last) search(flipped(s, k), left - 1, k);
+    })(stack, flips, 0);
+    return top;
+  }
+
+  const api = { isGoodJoin, badJoins, flipped, isSorted, solve, SCORING, inPlace, points, bestScore };
   if (typeof module !== "undefined") module.exports = api;
   else root.Solver = api;
 })(this);

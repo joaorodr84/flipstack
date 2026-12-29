@@ -21,12 +21,13 @@
       <button data-mode="classic" data-t="classic"></button>
       <button data-mode="burnt" data-t="burnt"></button>
       <button data-mode="daily" data-t="daily"></button>
+      <button data-mode="budget" data-t="budget"></button>
     </div>
 
     <div id="hud">
       <div class="stat"><span id="level-label"></span><b id="level-num"></b></div>
       <div class="stat"><span data-t="flips"></span><b id="flips">0</b></div>
-      <div class="stat"><span>Par</span><b id="par"></b></div>
+      <div class="stat"><span id="par-label">Par</span><b id="par"></b></div>
       <div class="stat"><span data-t="best"></span><b id="best">-</b></div>
     </div>
 
@@ -46,6 +47,7 @@
         </div>
       </div>
     </div>
+    <p id="tally" class="hidden"></p>
     <p id="status" class="sr-only" aria-live="polite"></p>
 
     <div class="controls">
@@ -70,6 +72,8 @@
       <ul id="burnt-list"></ul>
       <h3 data-t="dailyTitle"></h3>
       <ul id="daily-list"></ul>
+      <h3 data-t="budgetTitle"></h3>
+      <ul id="budget-list"></ul>
       <fieldset>
         <legend data-t="settings"></legend>
         <label><input type="checkbox" id="set-numbers"> <span data-t="numbers"></span></label>

@@ -26,11 +26,6 @@ The priority can change at any time; the `FLIPSTACK-<n>` ID never does.
   minimises flips, so pars need a search by weight over all stacks of that size,
   run when the levels are made. Pick stacks where the fewest flips are not the
   lightest. The star margins (par + 2) need retuning for weights.
-- **FLIPSTACK-14 · [P3]** Add the flip budget mode: fewer flips than are needed to
-  sort the stack, and the most points wins, one for each pancake in its place and
-  one for each good join. Saved scores carry the scoring version. The rules, the
-  measurements and 100 test stacks are in
-  [docs/flip-budget.md](docs/flip-budget.md).
 - **FLIPSTACK-9 · [P3]** Investigate how to make the game competitive, with high
   scores. A thinking task, not a build. It reopens the 2026-12-22 decision to
   have no leaderboard. Ends with the owner deciding what a score ranks, whether
