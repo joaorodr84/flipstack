@@ -48,3 +48,21 @@ The priority can change at any time; the `FLIPSTACK-<n>` ID never does.
     one follows the Leaderboard section of [CLAUDE.md](CLAUDE.md).
   - A server can check that a solution is valid, not that a person found it: a
     program can solve these stacks perfectly and fast.
+- **FLIPSTACK-15 · [P4]** Run the solver on the server to check scores. Only
+  needed if a shared leaderboard is chosen (FLIPSTACK-9).
+
+  It is possible: `solver.js` already loads in Node, and on 10 pancakes the
+  classic solver took at most about 1 ms in 1,000 random stacks. The other
+  modes were not timed. The browser keeps its own copy, so the game still works
+  from disk.
+
+  What it would do:
+
+  - Build the scored stack on the server, replay the flips sent and compute par
+    and score there, as in the Leaderboard section of [CLAUDE.md](CLAUDE.md).
+  - Time the attempt on the server, from handing out the stack to receiving the
+    solution.
+
+  What it cannot do: tell a person from a program. Anyone can run their own
+  solver and send a perfect solution, wherever ours runs. Rate limits and a
+  minimum time per flip only raise the effort needed to cheat.
