@@ -21,12 +21,6 @@ The priority can change at any time; the `FLIPSTACK-<n>` ID never does.
 
 ## Backlog
 
-- **FLIPSTACK-12 · [P3]** Add the daily stack: one new puzzle a day, the same for
-  everyone. Build the stack from the date with a seeded generator, and compute
-  par on the device with solver.js, so it works from disk. The day follows the
-  player's local date. Needs a way in, its result saved apart from the level
-  records, export and import, and text in both languages. Changing the generator
-  later changes the puzzles. Ranking belongs to FLIPSTACK-9.
 - **FLIPSTACK-13 · [P3]** Add heavy flips: each flip costs the number of pancakes
   lifted, and the lowest total wins. Needs its own levels and pars. solver.js
   minimises flips, so pars need a search by weight over all stacks of that size,

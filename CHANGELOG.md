@@ -41,6 +41,14 @@ now, not how it was built.
   sides down, or would be if turned over together. It never suggests a flip and
   does not affect stars, the Help panel explains it in both languages, and Export,
   Import and the move from the old address keep it.
+- A third mode, Daily (Diário in Portuguese), on the same switch: one new stack
+  of 9 pancakes a day, the same for everyone, with a par of 8 or more and the
+  Classic rules. The day changes at midnight on the player's clock, and it also
+  works when the game is opened from disk. The stats show the date as day/month
+  instead of the level number, and the tagline and a new Help panel section
+  explain the mode in Portuguese and English.
+- Each day's fewest flips is saved apart from the level bests, for the last 60
+  days, and Export, Import and the move from the old address carry it.
 
 ### Fixed
 

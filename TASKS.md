@@ -11,7 +11,6 @@ The commit for FLIPSTACK-1 calls it `FLIP-1`, the prefix at the time.
 | ID | Task | Status | Commit |
 | --- | --- | --- | --- |
 | FLIPSTACK-9 | Investigate how to make the game competitive, with high scores | open | |
-| FLIPSTACK-12 | Add the daily stack | open | |
 | FLIPSTACK-13 | Add the heavy flips mode | open | |
 | FLIPSTACK-14 | Add the flip budget mode | open | |
 
@@ -19,6 +18,7 @@ The commit for FLIPSTACK-1 calls it `FLIP-1`, the prefix at the time.
 
 | ID | Task | Status | Date |
 | --- | --- | --- | --- |
+| FLIPSTACK-12 | Add the daily stack | done | 2026-12-29 |
 | FLIPSTACK-8 | Investigate more ways to complicate and diversify the game | done | 2026-12-29 |
 | FLIPSTACK-11 | Add a "Mark bad joins" setting | done | 2026-12-29 |
 | FLIPSTACK-4 | Decide what a hint should be in this game | done | 2026-12-29 |

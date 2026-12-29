@@ -7,6 +7,10 @@ Plain HTML, CSS and JavaScript. No build step. The game lives in `apps/flipstack
 
 **Play online:** https://jogar.deficientezinho.pt/flipstack/
 
+## Modes
+
+Classic, Burnt, and Daily: a new stack each day, the same for everyone.
+
 ## Run locally
 
 Open `apps/flipstack/index.html` in a browser. To run it the way it is hosted,

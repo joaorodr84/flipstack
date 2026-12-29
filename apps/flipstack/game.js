@@ -17,6 +17,12 @@ const TEXT = {
     burntTagline: "A maior em baixo e todos os lados queimados virados para baixo.",
     mode: "Modo", classic: "Clássico", burnt: "Queimadas", burntTitle: "Panquecas queimadas",
     burntUp: "queimada para cima",
+    daily: "Diário", day: "Dia", dailyTitle: "Pilha do dia",
+    dailyTagline: "Uma pilha nova por dia, igual para todos.",
+    dailyList: [
+      "Cada dia há uma pilha nova de 9 panquecas, a mesma para toda a gente. O dia muda à meia-noite do teu relógio.",
+      "As regras são as do modo clássico. O recorde de cada dia é guardado à parte.",
+    ],
     burntList: [
       "Cada panqueca tem um lado queimado. Virar também vira cada panqueca ao contrário.",
       "Ordena por tamanho, com todos os lados queimados para baixo. O número escuro marca uma panqueca com o queimado para cima.",
@@ -48,6 +54,12 @@ const TEXT = {
     burntTagline: "Biggest at the bottom and every burnt side down.",
     mode: "Mode", classic: "Classic", burnt: "Burnt", burntTitle: "Burnt pancakes",
     burntUp: "burnt side up",
+    daily: "Daily", day: "Day", dailyTitle: "Daily stack",
+    dailyTagline: "A new stack every day, the same for everyone.",
+    dailyList: [
+      "Every day has a new stack of 9 pancakes, the same for everyone. The day changes at midnight on your clock.",
+      "The rules are the classic ones. Each day's best is kept apart.",
+    ],
     burntList: [
       "Every pancake has one burnt side. A flip also turns each pancake it lifts over.",
       "Sort by size with every burnt side down. A dark number marks a pancake with its burnt side up.",
@@ -78,7 +90,7 @@ const TEXT = {
 
 function readSave() {
   // best and level are the classic mode's; the burnt mode keeps its own
-  const base = { best: {}, level: 0, burnt: { best: {}, level: 0 }, mode: "classic", seenRules: false, log: [], settings: { numbers: true, left: false, twostep: false, joins: false, lang: null } };
+  const base = { best: {}, level: 0, burnt: { best: {}, level: 0 }, daily: { best: {} }, mode: "classic", seenRules: false, log: [], settings: { numbers: true, left: false, twostep: false, joins: false, lang: null } };
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
     if (s && typeof s === "object") return { ...base, ...s, burnt: { ...base.burnt, ...s.burnt }, settings: { ...base.settings, ...s.settings } };
@@ -100,8 +112,16 @@ function log(event, data) {
 const T = () => TEXT[save.settings.lang];
 
 const isBurnt = () => save.mode === "burnt";
-const levels = () => isBurnt() ? BURNT_LEVELS : LEVELS;
-const progress = () => isBurnt() ? save.burnt : save; // holds best and level
+const isDaily = () => save.mode === "daily";
+let today = Daily.dayKey(new Date()); // the day of the daily stack in play
+const levels = () => isDaily() ? [Daily.level(today)] : isBurnt() ? BURNT_LEVELS : LEVELS;
+const progress = () => isBurnt() ? save.burnt : save; // holds best and level, except daily
+const savedLevel = () => isDaily() ? 0 : progress().level;
+const record = (i) => isDaily() ? save.daily.best[Daily.VERSION]?.[today] : progress().best[i];
+function setRecord(i, flips) {
+  if (isDaily()) mergeDaily(save, { best: { [Daily.VERSION]: { [today]: flips } } });
+  else progress().best[i] = flips;
+}
 // The fewest pancakes worth flipping: the top one alone changes only if it has sides.
 const minK = () => isBurnt() ? 1 : 2;
 
@@ -172,6 +192,7 @@ function paint() {
 }
 
 function load(index) {
+  if (isDaily()) today = Daily.dayKey(new Date());
   levelIndex = Math.max(0, Math.min(levels().length - 1, index));
   const level = levels()[levelIndex];
   stack = level.stack.slice();
@@ -188,21 +209,24 @@ function load(index) {
   paint();
   setAim(0);
   $("win").classList.add("hidden");
-  progress().level = levelIndex;
+  if (!isDaily()) progress().level = levelIndex;
   writeSave();
-  log("start", { stack: stack.slice() });
+  log("start", { stack: stack.slice(), ...(isDaily() && { day: today }) });
   updateHud();
   fit();
 }
 
 function updateHud() {
-  $("level-num").textContent = `${levelIndex + 1}/${levels().length}`;
+  const [, month, day] = today.split("-");
+  $("level-label").textContent = isDaily() ? T().day : T().level;
+  $("level-num").textContent = isDaily() ? `${day}/${month}` : `${levelIndex + 1}/${levels().length}`;
   $("flips").textContent = history.length;
   $("par").textContent = levels()[levelIndex].par;
-  $("best").textContent = progress().best[levelIndex] ?? "-";
+  $("best").textContent = record(levelIndex) ?? "-";
   $("undo").disabled = history.length === 0;
   $("prev").disabled = levelIndex === 0;
   $("next").disabled = levelIndex === levels().length - 1;
+  $("levels").disabled = isDaily();
 }
 
 /* ---------- aiming and flipping ---------- */
@@ -279,8 +303,8 @@ function finish() {
   setAim(0);
   const flips = history.length, par = levels()[levelIndex].par;
   const stars = starsFor(flips, par);
-  const best = progress().best[levelIndex];
-  if (!best || flips < best) progress().best[levelIndex] = flips;
+  const best = record(levelIndex);
+  if (!best || flips < best) setRecord(levelIndex, flips);
   log("win", { flips, stars });
   updateHud();
   $("win-title").textContent = T().solved;
@@ -386,6 +410,7 @@ function applySettings() {
   const items = (list) => list.map((t) => `<li>${t}</li>`).join("");
   $("rules-list").innerHTML = items(T().list);
   $("burnt-list").innerHTML = items(T().burntList);
+  $("daily-list").innerHTML = items(T().dailyList);
   $("modes").setAttribute("aria-label", T().mode);
   applyMode();
   stage.classList.toggle("no-numbers", !s.numbers);
@@ -397,6 +422,7 @@ function applySettings() {
   $("set-joins").checked = s.joins;
   markJoins();
   $("set-lang").value = s.lang;
+  if (stack.length) updateHud(); // the level label follows the language
 }
 
 for (const [id, name] of [["set-numbers", "numbers"], ["set-left", "left"], ["set-twostep", "twostep"], ["set-joins", "joins"], ["set-lang", "lang"]]) {
@@ -411,7 +437,7 @@ for (const [id, name] of [["set-numbers", "numbers"], ["set-left", "left"], ["se
 /* ---------- modes ---------- */
 
 function applyMode() {
-  $("tagline").textContent = isBurnt() ? T().burntTagline : T().tagline;
+  $("tagline").textContent = isDaily() ? T().dailyTagline : isBurnt() ? T().burntTagline : T().tagline;
   document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === save.mode)));
 }
 
@@ -419,7 +445,7 @@ function setMode(mode) {
   if (mode === save.mode) return;
   save.mode = mode;
   applyMode();
-  load(progress().level); // saves the mode too
+  load(savedLevel()); // saves the mode too
 }
 
 document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
@@ -428,8 +454,8 @@ document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("clic
 
 // The play log is not exported: it never leaves the device.
 function exportData() {
-  const { best, level, burnt, mode, seenRules, settings } = save;
-  const file = new Blob([JSON.stringify({ app: SAVE_KEY, best, level, burnt, mode, seenRules, settings })], { type: "application/json" });
+  const { best, level, burnt, daily, mode, seenRules, settings } = save;
+  const file = new Blob([JSON.stringify({ app: SAVE_KEY, best, level, burnt, daily, mode, seenRules, settings })], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(file);
   a.download = "flipstack-save.json";
@@ -443,20 +469,22 @@ function importData(text) {
   try { data = JSON.parse(text); } catch (e) { return false; }
   const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
   if (!isObject(data) || data.app !== SAVE_KEY || !isObject(data.best) || !isObject(data.settings)) return false;
-  const wasBurnt = isBurnt();
+  const wasMode = save.mode;
   const burnt = isObject(data.burnt) ? data.burnt : {}; // older files have none
   const unsolved = (p) => Object.keys(p.best).length === 0;
   const fresh = unsolved(save), freshBurnt = unsolved(save.burnt);
+  const freshDaily = Object.keys(save.daily.best).length === 0;
   mergeBest(save, data.best);
   mergeBest(save.burnt, burnt.best, BURNT_LEVELS);
+  mergeDaily(save, data.daily);
   mergeSettings(save, data.settings);
   // where they were: in each mode, only if they have solved nothing in it here
   if (fresh && Number.isInteger(data.level) && LEVELS[data.level]) save.level = data.level;
   if (freshBurnt && Number.isInteger(burnt.level) && BURNT_LEVELS[burnt.level]) save.burnt.level = burnt.level;
-  if (fresh && freshBurnt && (data.mode === "classic" || data.mode === "burnt")) save.mode = data.mode;
+  if (fresh && freshBurnt && freshDaily && ["classic", "burnt", "daily"].includes(data.mode)) save.mode = data.mode;
   applySettings();
   // reload only if that moved them, so a level in play is not restarted
-  if (progress().level !== levelIndex || isBurnt() !== wasBurnt) load(progress().level);
+  if (savedLevel() !== levelIndex || save.mode !== wasMode) load(savedLevel());
   else updateHud();
   writeSave();
   fit();
@@ -517,7 +545,7 @@ handle.innerHTML = Art.handle();
 addEventListener("resize", () => { layout(); paint(); setAim(aim); fit(); });
 $("version").textContent = VERSION;
 applySettings();
-load(progress().level < levels().length ? progress().level : 0);
+load(savedLevel() < levels().length ? savedLevel() : 0);
 if (!save.seenRules) {
   save.seenRules = true;
   writeSave();

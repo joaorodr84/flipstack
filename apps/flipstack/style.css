@@ -90,7 +90,7 @@ button.primary { background: var(--accent); color: #2b1a02; font-weight: 700; }
 .card.wide { width: 440px; max-height: 90vh; overflow: auto; text-align: left; }
 .card h2 { margin: 0 0 6px; color: var(--accent); }
 .card h3 { margin: 0; font-size: 1rem; color: var(--accent); }
-#burnt-list { margin-top: 4px; }
+.card ul { margin-top: 4px; }
 .stars { font-size: 2rem; margin: 0; color: var(--accent); }
 .row { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
 .row.end { justify-content: flex-end; }

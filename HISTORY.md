@@ -166,3 +166,19 @@ wrong and never which flip to make.*
   the sizes renamed; glued pancakes, which mostly shrink the stack; a pass or
   fail flip limit and a limited spatula, which gave way to the flip budget; and a
   second plate, which has no defined rules and needs the most interface.
+
+## Era 10: The daily stack
+
+*In plain words: one new puzzle a day, the same for everyone.*
+
+29 December 2026, 1 commit.
+
+- `daily.js` builds 9 pancakes from the local date with a seeded generator,
+  redrawing until par is at least 8, and `solver.js` finds par on the device, so
+  it works from disk. Over 90 dates the pars ran from 8 to 10, all found within
+  7 ms on the development PC.
+- Changing the generator changes the puzzles, so results are kept under its
+  version number, and only the last 60 days.
+- Played in headless Edge from disk: same stack after a reload, the record kept
+  apart from the classic ones, junk dates and impossible flip counts refused on
+  import. Not tried on a phone or through the move from the old address.
