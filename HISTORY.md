@@ -1,6 +1,6 @@
 # Building FlipStack
 
-**Project report · 28 December 2026**
+**Project report · 29 December 2026**
 
 This is not [CHANGELOG.md](CHANGELOG.md): it is the engineering story, grouped
 by era.
@@ -33,3 +33,13 @@ their progress, and reached 1.0.0.*
   scores, level and settings in the URL fragment, which never reaches a server.
   It moves on only once the new address answers. The play log is left behind.
 - The version number shows in the Help panel and each release is tagged.
+
+## Era 3: Aiming
+
+*In plain words: pointing at the top pancake no longer pulls the spatula back.*
+
+29 December 2026, 1 commit.
+
+- A flip of the top pancake alone does nothing, so hovering, pressing or dragging
+  onto it now leaves the spatula where it was last aimed instead of retracting
+  it. A sideways drag still cancels the aim. Not yet played in a browser.

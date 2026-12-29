@@ -5,6 +5,12 @@ now, not how it was built.
 
 ## [Unreleased]
 
+### Fixed
+
+- Pointing at the top pancake, by hovering, pressing or dragging onto it, leaves
+  the spatula where it was instead of retracting it, since flipping the top
+  pancake alone does nothing.
+
 ## [1.0.0] - 2026-12-22
 
 ### Added

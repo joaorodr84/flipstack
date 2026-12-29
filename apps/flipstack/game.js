@@ -261,6 +261,10 @@ function rowAt(clientY) {
   return Math.max(1, Math.min(stack.length, Math.floor(y / rowHeight()) + 1));
 }
 
+// Flipping the top pancake alone does nothing, so pointing at it leaves the spatula
+// where it was instead of retracting it.
+function aimAt(k) { if (k > 1) setAim(k); }
+
 let press = null;
 stackEl.addEventListener("pointerdown", (e) => {
   if (won || press || e.button !== 0) return;
@@ -268,17 +272,18 @@ stackEl.addEventListener("pointerdown", (e) => {
   stackEl.setPointerCapture(e.pointerId);
   const k = rowAt(e.clientY);
   press = { id: e.pointerId, x: e.clientX, k, wasAimed: aim === k, cancelled: false };
-  setAim(k);
+  aimAt(k);
 });
 stackEl.addEventListener("pointermove", (e) => {
   if (!press) {
-    if (e.pointerType === "mouse" && !save.settings.twostep) setAim(rowAt(e.clientY));
+    if (e.pointerType === "mouse" && !save.settings.twostep) aimAt(rowAt(e.clientY));
     return;
   }
   if (e.pointerId !== press.id) return;
   press.cancelled = Math.abs(e.clientX - press.x) > CANCEL_PX * uiScale;
   press.k = rowAt(e.clientY);
-  setAim(press.cancelled ? 0 : press.k);
+  if (press.cancelled) setAim(0);
+  else aimAt(press.k);
 });
 stackEl.addEventListener("pointerup", (e) => {
   if (!press || e.pointerId !== press.id) return;
