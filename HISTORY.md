@@ -73,3 +73,23 @@ what a hint should be.*
   stars its flips deserve.
 - Checked in headless Edge from disk with a seeded save. The Portuguese label was
   not checked.
+
+## Era 6: Saves
+
+*In plain words: players can take their progress out of the game and load it
+back somewhere else.*
+
+29 December 2026, 1 commit.
+
+- The Help panel exports `flipstack-save.json` and imports it. The play log is
+  left out because it never leaves the device.
+- Import merges: the fewest flips per level, the settings from the file, and the
+  current level from the file only if nothing has been solved here.
+- A file that is not JSON, lacks the `flipstack.v1` marker, has the wrong shape
+  or is over 100000 characters is refused and changes nothing. Impossible values
+  are skipped.
+- The checks are now shared with the move from GitHub Pages (`mergeBest` and
+  `mergeSettings` in `move.js`), so the server has no new file to serve.
+- Checked in headless Edge from disk, and the old-address link against
+  `server.js`. The Portuguese texts were not viewed on screen; not tried on a
+  phone or other browsers.

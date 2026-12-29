@@ -1,6 +1,24 @@
 /* The game moved from GitHub Pages to its own address. Saved progress belongs to
    the old origin, so the old page sends it along in the URL fragment and the new
    one merges it. Runs before game.js, which reads the save. */
+/* Data from outside (a moved or an imported save) can say anything, so only
+   known values get in. A level keeps the fewest flips of the two. */
+function mergeBest(save, from) {
+  save.best = save.best || {};
+  for (const [key, flips] of Object.entries(from || {})) {
+    const level = LEVELS[key];
+    if (!level || !Number.isInteger(flips) || flips < level.par) continue;
+    if (!save.best[key] || flips < save.best[key]) save.best[key] = flips;
+  }
+}
+function mergeSettings(save, from) {
+  const s = from || {};
+  for (const name of ["numbers", "left", "twostep"]) {
+    if (typeof s[name] === "boolean") save.settings[name] = s[name];
+  }
+  if (s.lang === "pt" || s.lang === "en") save.settings.lang = s.lang;
+}
+
 (function () {
   const KEY = "flipstack.v1";
   const NEW_HOME = "https://jogar.deficientezinho.pt/flipstack/";
@@ -26,27 +44,18 @@
     return;
   }
 
-  // The new address. Anyone can write such a link, so only known values get in.
+  // The new address. Anyone can write such a link.
   if (!location.hash.startsWith("#save=")) return;
   try {
     const moved = JSON.parse(decodeURIComponent(location.hash.slice("#save=".length)));
     const mine = read();
     const save = mine || { best: {}, level: 0, seenRules: false, log: [], settings: {} };
-    save.best = save.best || {};
-    for (const [key, flips] of Object.entries(moved.best || {})) {
-      const level = LEVELS[key];
-      if (!level || !Number.isInteger(flips) || flips < level.par) continue;
-      if (!save.best[key] || flips < save.best[key]) save.best[key] = flips;
-    }
+    mergeBest(save, moved.best);
     if (moved.seenRules === true) save.seenRules = true;
     // where they were and how they like it: only if they have not played here yet
     if (!mine) {
       if (Number.isInteger(moved.level) && LEVELS[moved.level]) save.level = moved.level;
-      const s = moved.settings || {};
-      for (const name of ["numbers", "left", "twostep"]) {
-        if (typeof s[name] === "boolean") save.settings[name] = s[name];
-      }
-      if (s.lang === "pt" || s.lang === "en") save.settings.lang = s.lang;
+      mergeSettings(save, moved.settings);
     }
     localStorage.setItem(KEY, JSON.stringify(save));
   } catch (e) { /* a damaged link or no storage: start as usual */ }

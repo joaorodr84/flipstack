@@ -27,15 +27,6 @@ The priority can change at any time; the `FLIPSTACK-<n>` ID never does.
   at 1 star. Work out what a hint should teach or give away, what it should cost,
   and whether the game wants one at all. Ends in a decision, plus a new task if
   something is to be built.
-- **FLIPSTACK-6 · [P3]** Export and import game data. Let a player take their
-  progress and settings out of the game and load them back, on another browser
-  or device or after clearing the browser's data.
-
-  Export downloads the save (`flipstack.v1`) as a file, and import reads that file.
-  Import merges: each level keeps the fewest flips of the two, so it never loses
-  progress, and the settings come from the file. A file that is not a FlipStack
-  save is refused and changes nothing. Both work with the game opened from disk,
-  and their texts exist in both languages.
 - **FLIPSTACK-7 · [P3]** Add the burnt pancake game mode. A second mode where
   every pancake has one burnt side. A flip reverses the order of the pancakes
   above the spatula and turns each of them over. A level is solved when the

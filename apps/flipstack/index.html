@@ -69,6 +69,15 @@
           <select id="set-lang"><option value="pt">Português</option><option value="en">English</option></select>
         </label>
       </fieldset>
+      <fieldset>
+        <legend data-t="data"></legend>
+        <div class="row start">
+          <button id="export" data-t="exportData"></button>
+          <button id="import" data-t="importData"></button>
+        </div>
+        <input type="file" id="import-file" accept=".json,application/json" class="hidden">
+        <p id="data-message" aria-live="polite"></p>
+      </fieldset>
       <p class="version"><span data-t="version"></span> <span id="version"></span></p>
       <div class="row end"><button class="primary" data-close data-t="close"></button></div>
     </div>

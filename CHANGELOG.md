@@ -12,6 +12,15 @@ now, not how it was built.
   and screen readers announce the level and its stars in Portuguese and English.
   A level once held to 1 star for using two hints shows the stars its flips
   deserve.
+- Export and Import in the Help panel, under "Your data", in Portuguese and
+  English, also when the game is opened from disk. Export downloads
+  flipstack-save.json with best scores, current level, seen rules and settings,
+  but not the play log, which never leaves the device.
+- Importing merges the file into what is already there: each level keeps the
+  fewest flips of the two, settings come from the file, and the current level
+  comes from the file only if nothing has been solved here. Impossible values are
+  skipped, and a file that is not JSON, is not a FlipStack save, has the wrong
+  shape or is over 100000 characters is refused and changes nothing.
 
 ### Fixed
 

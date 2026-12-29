@@ -2,6 +2,7 @@
 const VERSION = "1.0.0";
 const SAVE_KEY = "flipstack.v1";
 const LOG_LIMIT = 3000;
+const EXPORT_LIMIT = 100000; // characters; a real export is a few thousand
 const FLIP_MS = 300;
 const CANCEL_PX = 90; // sideways drag that cancels an aim
 const PULL_PX = 20;   // outward pull on the spatula handle that flips
@@ -19,6 +20,8 @@ const TEXT = {
     help: "Toca numa panqueca para virar. Teclado: ↑ ↓ e Espaço · Z desfaz · R reinicia",
     rulesTitle: "Como jogar", settings: "Definições", language: "Idioma", version: "Versão",
     numbers: "Mostrar números", left: "Espátula à esquerda", twostep: "Confirmar antes de virar",
+    data: "Os teus dados", exportData: "Exportar", importData: "Importar",
+    imported: "Dados importados.", badFile: "Este ficheiro não é um jogo guardado do FlipStack. Nada mudou.",
     solved: "Pilha ordenada!", result: (f, p) => `${f} ${f === 1 ? "viragem" : "viragens"} (par ${p})`,
     order: (s) => `De cima para baixo: ${s}`,
     levelStars: (l, s) => `Nível ${l}, ${s} de 3 estrelas`,
@@ -37,6 +40,8 @@ const TEXT = {
     help: "Tap a pancake to flip. Keyboard: ↑ ↓ and Space · Z undo · R restart",
     rulesTitle: "How to play", settings: "Settings", language: "Language", version: "Version",
     numbers: "Show numbers", left: "Spatula on the left", twostep: "Confirm before flipping",
+    data: "Your data", exportData: "Export", importData: "Import",
+    imported: "Data imported.", badFile: "This file is not a FlipStack save. Nothing changed.",
     solved: "Stack sorted!", result: (f, p) => `${f} ${f === 1 ? "flip" : "flips"} (par ${p})`,
     order: (s) => `Top to bottom: ${s}`,
     levelStars: (l, s) => `Level ${l}, ${s} of 3 stars`,
@@ -339,6 +344,52 @@ for (const [id, name] of [["set-numbers", "numbers"], ["set-left", "left"], ["se
   });
 }
 
+/* ---------- export and import ---------- */
+
+// The play log is not exported: it never leaves the device.
+function exportData() {
+  const { best, level, seenRules, settings } = save;
+  const file = new Blob([JSON.stringify({ app: SAVE_KEY, best, level, seenRules, settings })], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file);
+  a.download = "flipstack-save.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// Returns false, changing nothing, if the text is not an exported save.
+function importData(text) {
+  let data;
+  try { data = JSON.parse(text); } catch (e) { return false; }
+  const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  if (!isObject(data) || data.app !== SAVE_KEY || !isObject(data.best) || !isObject(data.settings)) return false;
+  const fresh = Object.keys(save.best).length === 0;
+  mergeBest(save, data.best);
+  mergeSettings(save, data.settings);
+  writeSave();
+  applySettings();
+  // where they were: only if they have solved nothing here
+  if (fresh && Number.isInteger(data.level) && LEVELS[data.level]) load(data.level);
+  else updateHud();
+  fit();
+  return true;
+}
+
+function dataMessage(key) {
+  $("data-message").textContent = key ? T()[key] : "";
+}
+
+$("export").addEventListener("click", () => { dataMessage(); exportData(); });
+$("import").addEventListener("click", () => { dataMessage(); $("import-file").click(); });
+$("import-file").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = ""; // so picking the same file again is noticed
+  if (!file) return;
+  let ok = false;
+  try { ok = file.size <= EXPORT_LIMIT && importData(await file.text()); } catch (err) { /* unreadable */ }
+  dataMessage(ok ? "imported" : "badFile");
+});
+
 function openLevels() {
   const grid = $("level-grid");
   grid.innerHTML = "";
@@ -364,7 +415,7 @@ $("restart").addEventListener("click", () => load(levelIndex));
 $("prev").addEventListener("click", () => load(levelIndex - 1));
 $("next").addEventListener("click", () => load(levelIndex + 1));
 $("levels").addEventListener("click", openLevels);
-$("rules").addEventListener("click", () => $("rules-modal").classList.remove("hidden"));
+$("rules").addEventListener("click", () => { dataMessage(); $("rules-modal").classList.remove("hidden"); });
 $("win-retry").addEventListener("click", () => load(levelIndex));
 $("win-next").addEventListener("click", () => load(levelIndex + 1));
 document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeModals));
