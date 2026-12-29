@@ -124,3 +124,23 @@ must end up facing down.*
   burnt face has its own crust. A near-black char and a burn half way through were
   tried and rejected by the owner. The burn reaches a little deeper when it is up,
   because the pancake above shades it.
+
+## Era 8: Deciding the hint
+
+*In plain words: the game will have one hint, which shows where the stack is
+wrong and never which flip to make.*
+
+29 December 2026, 1 commit.
+
+- The owner accepted one hint: an optional "Mark bad joins" setting, off by
+  default, with no star cost, that never makes or suggests a move. A bad join is
+  two neighbours, or the bottom pancake and the plate, without consecutive sizes.
+  One flip fixes at most one. It is to be built as FLIPSTACK-11.
+- Measured with `solver.js` on the 100 classic levels: par equals the starting
+  number of bad joins in 41 levels, is one more in 56 and two more in 3. Along
+  one par path per level, 81% of join-fixing flips also stay on a par path. So
+  the marks help without solving. Burnt levels were not measured.
+- Rejected: lighting up an optimal flip, which hands over the answer and whose
+  1-star cap was reset by Restart; a "can still make par" signal, because Undo
+  takes the flip off the count, so trial and error gets 3 stars; and no hint at
+  all, which loses the one aid that explains how to think about the puzzle.
