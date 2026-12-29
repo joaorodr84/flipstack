@@ -70,8 +70,10 @@ only to send players and their saved progress to the new one (`move.js`).
 
 ## Leaderboard (not built)
 
-The owner decided on no leaderboard for now (2026-12-22). If one is added, ask
-first what it ranks, and follow Sem Travões (`server.js`, `scores.js`, `db.js`):
+The owner decided on a shared leaderboard for the daily stack (2026-12-29,
+FLIPSTACK-16): fewest flips, then fastest time, best of unlimited retries, and
+posting a score is optional. Ask before ranking anything else. Follow Sem Travões
+(`server.js`, `scores.js`, `db.js`):
 
 - The browser sends the list of flips and the server replays them on its own
   copy of `levels.js` and `solver.js` to compute the score. A replay proves a

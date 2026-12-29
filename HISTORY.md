@@ -217,3 +217,15 @@ wrong and never which flip to make.*
 - An independent search agreed with all 39 pars, and 33 of the levels punish
   counting flips. In headless Edge from disk all 39 finished at par with 3
   stars. Not tried on a phone or played by a person.
+
+## Era 13: Competing
+
+*In plain words: the daily stack will get a table everyone shares.*
+
+29 December 2026, 1 commit.
+
+- The owner reversed the earlier choice of no leaderboard: a shared list for the
+  daily stack, by fewest flips then time, best of unlimited retries, posting
+  optional (FLIPSTACK-16). Nothing is built yet.
+- Left out: a list kept only on the device, a timed run, an endless run, a
+  campaign total and lists for the other modes.

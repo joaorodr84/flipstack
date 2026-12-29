@@ -21,35 +21,8 @@ The priority can change at any time; the `FLIPSTACK-<n>` ID never does.
 
 ## Backlog
 
-- **FLIPSTACK-9 · [P3]** Investigate how to make the game competitive, with high
-  scores. A thinking task, not a build. It reopens the 2026-12-22 decision to
-  have no leaderboard. Ends with the owner deciding what a score ranks, whether
-  the list is local or shared by all players, and a build task if there is to be
-  one.
-
-  Ways to rank:
-
-  - Daily stack (see FLIPSTACK-12): everyone gets the same new puzzle; fewest flips,
-    then fastest time.
-  - Timed run: solve a set of random stacks as fast as possible, with a penalty for
-    each flip over par.
-  - Endless run: stacks keep getting bigger and the run ends on the first one not
-    solved at par; the score is how far it got.
-  - Campaign total: stars or flips over par across all levels, time breaking ties.
-    Weakest, because the levels are fixed and can be learned by heart.
-
-  To keep in mind:
-
-  - Every saved score, on the device or shared, carries a scoring version, and
-    versions are ranked apart. See [docs/flip-budget.md](docs/flip-budget.md).
-  - Ranking by flips alone fills the list with players at par, so something else,
-    most likely time, has to separate them.
-  - A list on the player's own device needs no server and works from disk. A shared
-    one follows the Leaderboard section of [CLAUDE.md](CLAUDE.md).
-  - A server can check that a solution is valid, not that a person found it: a
-    program can solve these stacks perfectly and fast.
-- **FLIPSTACK-15 · [P4]** Run the solver on the server to check scores. Only
-  needed if a shared leaderboard is chosen (FLIPSTACK-9).
+- **FLIPSTACK-15 · [P2]** Run the solver on the server to check scores. Part
+  of the shared leaderboard (FLIPSTACK-16).
 
   It is possible: `solver.js` already loads in Node, and on 10 pancakes the
   classic solver took at most about 1 ms in 1,000 random stacks. The other
@@ -66,3 +39,24 @@ The priority can change at any time; the `FLIPSTACK-<n>` ID never does.
   What it cannot do: tell a person from a program. Anyone can run their own
   solver and send a perfect solution, wherever ours runs. Rate limits and a
   minimum time per flip only raise the effort needed to cheat.
+- **FLIPSTACK-16 · [P2]** Add a shared leaderboard for the daily stack. Decided
+  with the owner on 29 December 2026 (FLIPSTACK-9). It needs the server check
+  (FLIPSTACK-15) and follows the Leaderboard section of [CLAUDE.md](CLAUDE.md),
+  with the database already prepared on Railway.
+
+  - A list for each day, ranked by fewest flips, then fastest time. Retries are
+    unlimited and the best one counts.
+  - After solving, the game asks for the player's initials. Posting is optional:
+    the player may refuse.
+  - A share button with the date, flips, time and the game's address.
+  - The daily record on the device gains the time, and scores carry a scoring
+    version, so older records without a time are not ranked with new ones.
+  - Text in both languages, including the privacy notice.
+  - With no server, and from disk, the game plays on without the list.
+
+  Still to settle when building: whether the time is for the one attempt or
+  counts from the first sight of the stack. Per attempt, a player can solve at
+  leisure and then replay the answer fast.
+
+  Only the daily stack is ranked. The other modes, a timed run, an endless run
+  and a campaign total were left out.
