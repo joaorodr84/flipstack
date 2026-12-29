@@ -99,7 +99,7 @@ back somewhere else.*
 *In plain words: a second way to play, where every pancake has a burnt side that
 must end up facing down.*
 
-29 December 2026, 1 commit.
+29 December 2026, 2 commits.
 
 - A flip reverses the lifted pancakes and turns each one over. A level is solved
   when the stack is sorted by size with every burnt side down. Flipping the top
@@ -119,3 +119,8 @@ must end up facing down.*
 - Played in headless Edge from disk, with no page errors in the final runs. The
   Portuguese Help, win card and levels screen were viewed. Not tried on a phone
   or other browsers, and no human player has judged the difficulty.
+- The burnt side was then redrawn, because one flat dark color with a clean edge
+  looked like dipped chocolate. It now fades in over eight thin wavy bands, and a
+  burnt face has its own crust. A near-black char and a burn half way through were
+  tried and rejected by the owner. The burn reaches a little deeper when it is up,
+  because the pancake above shades it.

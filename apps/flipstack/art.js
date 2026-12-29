@@ -6,7 +6,74 @@
     return () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   }
 
-  // burnt: "up" chars the face and the upper half of the side, "down" the lower half
+  // The burnt side, drawn over the finished pancake: the side darkens through
+  // uneven bands from golden to dark brown, and a face that is up gets a scorched crust.
+  function scorch(w, thick, rnd, up, id, side, face) {
+    const ry = DEPTH, top = ry + 1, bottom = top + thick;
+    const phase = [rnd() * 6.3, rnd() * 6.3, rnd() * 6.3];
+    // a band from the burnt edge to a wavy line that follows the curve of the pancake
+    const band = (y, wave, color, opacity) => {
+      let d = up ? "M0,0" : `M0,${bottom + ry * 2}`;
+      for (let i = 0; i <= 48; i++) {
+        const t = i / 48, x = t * w;
+        const wobble = Math.sin(x / 17 + phase[0]) + 0.7 * Math.sin(x / 7.3 + phase[1] + y) + 0.4 * Math.sin(x / 3.1 + phase[2]);
+        d += ` L${x.toFixed(1)},${(y + ry * 3.2 * t * (1 - t) + wobble * wave).toFixed(1)}`;
+      }
+      return `<path d="${d} V${up ? 0 : bottom + ry * 2} Z" fill="${color}" opacity="${opacity}"/>`;
+    };
+    const at = (k) => up ? top + thick * k : bottom - thick * k; // k: how far the band reaches
+    const spots = (n, y0, y1, rx, color, opacity) => {
+      let out = "";
+      for (let i = 0; i < n; i++) {
+        const t = 0.06 + rnd() * 0.88;
+        const y = y0 + rnd() * (y1 - y0) + ry * 3.2 * t * (1 - t);
+        const r = rx * (0.4 + rnd());
+        out += `<ellipse cx="${(t * w).toFixed(1)}" cy="${y.toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r * 0.45).toFixed(1)}" fill="${color}" opacity="${(opacity * (0.5 + rnd() * 0.5)).toFixed(2)}"/>`;
+      }
+      return out;
+    };
+    let crust = "";
+    if (up) {
+      let marks = "";
+      const spot = (color, opacity, size, flat) => {
+        const a = rnd() * 6.3, q = Math.sqrt(rnd()) * 0.9;
+        const x = w / 2 + Math.cos(a) * q * w * 0.44, y = top + Math.sin(a) * q * ry * 0.8;
+        marks += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${size.toFixed(1)}" ry="${(size * flat).toFixed(1)}" fill="${color}" opacity="${opacity.toFixed(2)}"/>`;
+      };
+      for (let i = 0; i < w / 14; i++) spot("#3a1a0a", 0.25 + rnd() * 0.3, 6 + rnd() * 13, 0.22); // darkest patches
+      for (let i = 0; i < w / 18; i++) spot("#c47a38", 0.15 + rnd() * 0.2, 5 + rnd() * 9, 0.2); // where it burnt less
+      for (let i = 0; i < w / 6; i++) spot("#dba268", 0.2 + rnd() * 0.35, 0.6 + rnd() * 1.3, 0.5); // ash
+      crust = `<path d="${face}" fill="url(#${id}b)"/>
+        <clipPath id="${id}k"><path d="${face}"/></clipPath>
+        <g clip-path="url(#${id}k)">${marks}
+          <ellipse cx="${w * 0.4}" cy="${top - ry * 0.25}" rx="${w * 0.34}" ry="${ry * 0.6}" fill="url(#${id}g)"/>
+        </g>`;
+    }
+    // the scorch fades in over many thin bands, so that no single edge shows;
+    // it reaches deeper when up, where the pancake above shades it
+    const reach = up ? 0.46 : 0.37, shades = ["#dd9440", "#d08234", "#c07028", "#ae5f20", "#9b501a", "#884317", "#773a15", "#6a3213"];
+    const bands = shades.map((color, i) => band(at(reach - i * 0.028), 0.9, color, 0.5 + i * 0.05)).join("");
+    return `<defs>
+        <radialGradient id="${id}b" cx=".48" cy=".45" r=".56">
+          <stop offset="0" stop-color="#6b3314"/><stop offset=".7" stop-color="#743917"/>
+          <stop offset=".9" stop-color="#8f4a1d"/><stop offset="1" stop-color="#b0672b"/>
+        </radialGradient>
+        <radialGradient id="${id}g">
+          <stop offset="0" stop-color="#ffcf9a" stop-opacity=".26"/><stop offset="1" stop-color="#ffcf9a" stop-opacity="0"/>
+        </radialGradient>
+        <clipPath id="${id}c"><path d="${side}"/></clipPath>
+      </defs>
+      <g clip-path="url(#${id}c)">
+        ${bands}
+        ${spots(w / 16, at(reach - 0.08), at(reach + 0.04), 1.8, "#6b3210", 0.6)}
+        ${spots(w / 12, at(0.02), at(reach * 0.5), 2.2, "#3d1b0a", 0.6)}
+        ${spots(w / 14, at(0.03), at(reach * 0.55), 1.5, "#c98545", 0.5)}
+        <path d="${side}" fill="none" stroke="#b06a34" stroke-width="2.4" opacity=".45"/>
+      </g>
+      ${crust}`;
+  }
+
+  // burnt: "up" chars the face and the upper part of the side, "down" the lower part
   function pancake(w, thick, seed, burnt) {
     const rnd = random(seed * 7919 + 13);
     const r = w / 2, ry = DEPTH, top = ry + 1, bottom = top + thick;
@@ -33,26 +100,7 @@
       const y = top - ry * 0.5 + rnd() * ry;
       marks += `<ellipse cx="${x}" cy="${y}" rx="${2 + rnd() * 6}" ry="${0.8 + rnd() * 2}" fill="#8a4210" opacity="${0.18 + rnd() * 0.25}"/>`;
     }
-    // drawn over the finished pancake; the seam between the halves follows the sides
-    let char = "";
-    if (burnt) {
-      const mid = top + thick * 0.62;
-      const seam = `C${w * 0.72},${mid + ry * 1.05} ${w * 0.28},${mid + ry * 1.05} 0,${mid}`;
-      const half = burnt === "up"
-        ? `M0,0 H${w} V${mid} ${seam} Z`
-        : `M0,${bottom + ry * 2} H${w} V${mid} ${seam} Z`;
-      let crumbs = "";
-      for (let i = 0; i < w / 10; i++) { // paler cracks in the crust
-        const x = w * 0.08 + rnd() * w * 0.84;
-        const y = burnt === "up" ? top - ry * 0.6 + rnd() * (mid - top + ry) : mid + ry * 0.9 + rnd() * (bottom - mid);
-        crumbs += `<ellipse cx="${x}" cy="${y}" rx="${1 + rnd() * 3}" ry="${0.5 + rnd()}" fill="#8a5a3a" opacity="${0.3 + rnd() * 0.4}"/>`;
-      }
-      char = `<clipPath id="${id}c"><path d="${side}"/></clipPath>
-      <g clip-path="url(#${id}c)">
-        <path d="${half}" fill="#2a1409" opacity=".92"/>
-        ${crumbs}
-      </g>`;
-    }
+    const char = burnt ? scorch(w, thick, rnd, burnt === "up", id, side, face) : "";
     const h = bottom + ry * 1.5;
     return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
       <defs>

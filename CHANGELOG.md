@@ -27,8 +27,9 @@ now, not how it was built.
   sorted by size with every burnt side down. In this mode only, flipping the top
   pancake alone is a real move.
 - 100 levels for Burnt mode, with 1 to 10 pancakes and pars from 1 to 15.
-- A burnt side is charred on the face and half of the pancake's side, the number
-  label turns dark when the burnt side is up, and screen readers are told too.
+- A burnt side looks scorched: a mottled dark brown face, and an uneven crust that
+  fades to golden less than half way through the pancake. The number label turns
+  dark when the burnt side is up, and screen readers are told too.
 - The Help panel has a section on burnt pancakes, and the tagline follows the
   mode, both in Portuguese and English.
 - Burnt progress is saved separately, and Export, Import and the move from the
