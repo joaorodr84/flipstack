@@ -1,18 +1,24 @@
 /* Optimal pancake sorting: IDA* with the gap ("bad joins") heuristic.
-   A stack is an array of sizes from the top down; the plate counts as size n+1. */
+   A stack is an array of sizes from the top down; the plate counts as size n+1.
+   With burnt pancakes a size is negative while its burnt side faces up: a flip
+   also negates what it lifts, and only the all-positive order is sorted. */
 (function (root) {
-  function badJoins(s) {
+  // A join is good between neighbours of consecutive sizes. Burnt, they must also
+  // face the same way, the right way round, so the difference keeps its sign.
+  // Either way one flip changes one join, so the count never overestimates.
+  function badJoins(s, burnt) {
     const n = s.length;
     let g = 0;
     for (let i = 0; i < n; i++) {
       const below = i + 1 < n ? s[i + 1] : n + 1;
-      if (Math.abs(s[i] - below) !== 1) g++;
+      if ((burnt ? below - s[i] : Math.abs(s[i] - below)) !== 1) g++;
     }
     return g;
   }
 
-  function flipped(s, k) {
-    return s.slice(0, k).reverse().concat(s.slice(k));
+  function flipped(s, k, burnt) {
+    const top = s.slice(0, k).reverse();
+    return (burnt ? top.map((v) => -v) : top).concat(s.slice(k));
   }
 
   function isSorted(s) {
@@ -20,18 +26,20 @@
   }
 
   /* Returns one shortest list of flip sizes. */
-  function solve(stack) {
+  function solve(stack, burnt) {
     const a = stack.slice();
     const path = [];
     function reverse(k) {
       for (let i = 0, j = k - 1; i < j; i++, j--) [a[i], a[j]] = [a[j], a[i]];
+      if (burnt) for (let i = 0; i < k; i++) a[i] = -a[i];
     }
     function search(g, bound, last) {
-      const h = badJoins(a);
+      const h = badJoins(a, burnt);
       if (g + h > bound) return g + h;
       if (isSorted(a)) return true;
       let next = Infinity;
-      for (let k = 2; k <= a.length; k++) {
+      // alone, the top pancake only changes when it has a side to turn over
+      for (let k = burnt ? 1 : 2; k <= a.length; k++) {
         if (k === last) continue;
         reverse(k);
         path.push(k);
@@ -43,7 +51,7 @@
       }
       return next;
     }
-    let bound = badJoins(a);
+    let bound = badJoins(a, burnt);
     for (;;) {
       const r = search(0, bound, 0);
       if (r === true) return path.slice();

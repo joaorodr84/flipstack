@@ -6,7 +6,8 @@
     return () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   }
 
-  function pancake(w, thick, seed) {
+  // burnt: "up" chars the face and the upper half of the side, "down" the lower half
+  function pancake(w, thick, seed, burnt) {
     const rnd = random(seed * 7919 + 13);
     const r = w / 2, ry = DEPTH, top = ry + 1, bottom = top + thick;
     const bulge = Math.min(15, w * 0.07);
@@ -32,6 +33,26 @@
       const y = top - ry * 0.5 + rnd() * ry;
       marks += `<ellipse cx="${x}" cy="${y}" rx="${2 + rnd() * 6}" ry="${0.8 + rnd() * 2}" fill="#8a4210" opacity="${0.18 + rnd() * 0.25}"/>`;
     }
+    // drawn over the finished pancake; the seam between the halves follows the sides
+    let char = "";
+    if (burnt) {
+      const mid = top + thick * 0.62;
+      const seam = `C${w * 0.72},${mid + ry * 1.05} ${w * 0.28},${mid + ry * 1.05} 0,${mid}`;
+      const half = burnt === "up"
+        ? `M0,0 H${w} V${mid} ${seam} Z`
+        : `M0,${bottom + ry * 2} H${w} V${mid} ${seam} Z`;
+      let crumbs = "";
+      for (let i = 0; i < w / 10; i++) { // paler cracks in the crust
+        const x = w * 0.08 + rnd() * w * 0.84;
+        const y = burnt === "up" ? top - ry * 0.6 + rnd() * (mid - top + ry) : mid + ry * 0.9 + rnd() * (bottom - mid);
+        crumbs += `<ellipse cx="${x}" cy="${y}" rx="${1 + rnd() * 3}" ry="${0.5 + rnd()}" fill="#8a5a3a" opacity="${0.3 + rnd() * 0.4}"/>`;
+      }
+      char = `<clipPath id="${id}c"><path d="${side}"/></clipPath>
+      <g clip-path="url(#${id}c)">
+        <path d="${half}" fill="#2a1409" opacity=".92"/>
+        ${crumbs}
+      </g>`;
+    }
     const h = bottom + ry * 1.5;
     return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
       <defs>
@@ -53,6 +74,7 @@
       <path d="${side}" fill="url(#${id}e)" stroke="#8a4a14" stroke-width="1"/>
       <path d="${face}" fill="url(#${id}f)"/>
       ${marks}
+      ${char}
     </svg>`;
   }
 

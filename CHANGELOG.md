@@ -21,12 +21,24 @@ now, not how it was built.
   comes from the file only if nothing has been solved here. Impossible values are
   skipped, and a file that is not JSON, is not a FlipStack save, has the wrong
   shape or is over 100000 characters is refused and changes nothing.
+- A second mode, Burnt (Queimadas in Portuguese), chosen with a Classic/Burnt
+  switch above the stats. Every pancake has a burnt side, a flip reverses the
+  lifted pancakes and turns each one over, and a level is solved when they are
+  sorted by size with every burnt side down. In this mode only, flipping the top
+  pancake alone is a real move.
+- 100 levels for Burnt mode, with 1 to 10 pancakes and pars from 1 to 15.
+- A burnt side is charred on the face and half of the pancake's side, the number
+  label turns dark when the burnt side is up, and screen readers are told too.
+- The Help panel has a section on burnt pancakes, and the tagline follows the
+  mode, both in Portuguese and English.
+- Burnt progress is saved separately, and Export, Import and the move from the
+  old GitHub Pages address carry it. Old saves and older export files still work.
 
 ### Fixed
 
-- Pointing at the top pancake, by hovering, pressing or dragging onto it, leaves
-  the spatula where it was instead of retracting it, since flipping the top
-  pancake alone does nothing.
+- In Classic mode, pointing at the top pancake, by hovering, pressing or dragging
+  onto it, leaves the spatula where it was instead of retracting it, since
+  flipping the top pancake alone does nothing there.
 
 ### Removed
 

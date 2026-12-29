@@ -14,6 +14,15 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const TEXT = {
   pt: {
     tagline: "Vira panquecas: a maior em baixo, a menor em cima.",
+    burntTagline: "A maior em baixo e todos os lados queimados virados para baixo.",
+    mode: "Modo", classic: "Clássico", burnt: "Queimadas", burntTitle: "Panquecas queimadas",
+    burntUp: "queimada para cima",
+    burntList: [
+      "Cada panqueca tem um lado queimado. Virar também vira cada panqueca ao contrário.",
+      "Ordena por tamanho, com todos os lados queimados para baixo. O número escuro marca uma panqueca com o queimado para cima.",
+      "Aqui vale a pena virar só a panqueca de cima: muda-lhe o lado.",
+      "Este modo tem níveis, pares e recordes próprios.",
+    ],
     level: "Nível", flips: "Viragens", best: "Recorde",
     flip: "Virar", undo: "↶ Desfazer", restart: "↻ Reiniciar",
     levels: "Níveis", rules: "Ajuda", close: "Fechar", retry: "Repetir", next: "Seguinte →",
@@ -34,6 +43,15 @@ const TEXT = {
   },
   en: {
     tagline: "Flip pancakes: biggest at the bottom, smallest on top.",
+    burntTagline: "Biggest at the bottom and every burnt side down.",
+    mode: "Mode", classic: "Classic", burnt: "Burnt", burntTitle: "Burnt pancakes",
+    burntUp: "burnt side up",
+    burntList: [
+      "Every pancake has one burnt side. A flip also turns each pancake it lifts over.",
+      "Sort by size with every burnt side down. A dark number marks a pancake with its burnt side up.",
+      "Here flipping the top pancake alone is a real move: it turns it over.",
+      "This mode has its own levels, pars and best scores.",
+    ],
     level: "Level", flips: "Flips", best: "Best",
     flip: "Flip", undo: "↶ Undo", restart: "↻ Restart",
     levels: "Levels", rules: "Help", close: "Close", retry: "Retry", next: "Next →",
@@ -55,10 +73,11 @@ const TEXT = {
 };
 
 function readSave() {
-  const base = { best: {}, level: 0, seenRules: false, log: [], settings: { numbers: true, left: false, twostep: false, lang: null } };
+  // best and level are the classic mode's; the burnt mode keeps its own
+  const base = { best: {}, level: 0, burnt: { best: {}, level: 0 }, mode: "classic", seenRules: false, log: [], settings: { numbers: true, left: false, twostep: false, lang: null } };
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
-    if (s && typeof s === "object") return { ...base, ...s, settings: { ...base.settings, ...s.settings } };
+    if (s && typeof s === "object") return { ...base, ...s, burnt: { ...base.burnt, ...s.burnt }, settings: { ...base.settings, ...s.settings } };
   } catch (e) { /* storage unavailable */ }
   return base;
 }
@@ -69,15 +88,21 @@ function writeSave() {
 }
 // The play log never leaves the device.
 function log(event, data) {
-  save.log.push({ t: Date.now(), level: levelIndex, event, ...data });
+  save.log.push({ t: Date.now(), mode: save.mode, level: levelIndex, event, ...data });
   if (save.log.length > LOG_LIMIT) save.log.splice(0, save.log.length - LOG_LIMIT);
   writeSave();
 }
 
 const T = () => TEXT[save.settings.lang];
 
+const isBurnt = () => save.mode === "burnt";
+const levels = () => isBurnt() ? BURNT_LEVELS : LEVELS;
+const progress = () => isBurnt() ? save.burnt : save; // holds best and level
+// The fewest pancakes worth flipping: the top one alone changes only if it has sides.
+const minK = () => isBurnt() ? 1 : 2;
+
 let levelIndex = 0;
-let stack = [];        // sizes, top first
+let stack = [];        // sizes, top first; negative = burnt side up
 let els = new Map();   // size -> element
 let history = [];
 let aim = 0;           // number of pancakes the spatula is under; 0 = none
@@ -105,26 +130,38 @@ const rowHeight = () => parseFloat(getComputedStyle(document.documentElement).ge
 function layout() {
   const h = rowHeight(), n = stack.length;
   stackEl.style.height = `${n * h + 2 * Art.DEPTH}px`;
-  stack.forEach((size, i) => {
+  stack.forEach((v, i) => {
+    const size = Math.abs(v);
     const el = els.get(size);
     el.style.top = `${i * h}px`;
     el.style.zIndex = 2 * (n - i); // upper pancakes rest on the lower ones
-    const w = Math.round(stackEl.clientWidth * (0.46 + (0.54 * (size - 1)) / Math.max(1, n - 1)));
-    el.style.width = `${w}px`;
-    if (el.dataset.w !== String(w)) {
-      el.dataset.w = w;
-      el.querySelector(".art").innerHTML = Art.pancake(w, h, size);
-    }
+    el.style.width = `${Math.round(stackEl.clientWidth * (0.46 + (0.54 * (size - 1)) / Math.max(1, n - 1)))}px`;
+  });
+}
+
+// Draws each pancake at its width and with its burnt side where it now is.
+function paint() {
+  const h = rowHeight();
+  stack.forEach((v) => {
+    const size = Math.abs(v);
+    const el = els.get(size);
+    const side = isBurnt() ? (v < 0 ? "up" : "down") : "";
+    const w = parseInt(el.style.width, 10);
+    const key = `${w}${side}`;
+    if (el.dataset.art === key) return;
+    el.dataset.art = key;
+    el.classList.toggle("burnt-up", side === "up");
+    el.querySelector(".art").innerHTML = Art.pancake(w, h, size, side);
   });
 }
 
 function load(index) {
-  levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
-  const level = LEVELS[levelIndex];
+  levelIndex = Math.max(0, Math.min(levels().length - 1, index));
+  const level = levels()[levelIndex];
   stack = level.stack.slice();
   history = []; queue = []; won = false; busy = false;
   stackEl.innerHTML = "";
-  els = new Map(stack.map((size) => {
+  els = new Map(stack.map(Math.abs).map((size) => {
     const el = document.createElement("div");
     el.className = "pancake";
     el.innerHTML = `<div class="art"></div><span>${size}</span>`;
@@ -132,9 +169,10 @@ function load(index) {
     return [size, el];
   }));
   layout();
+  paint();
   setAim(0);
   $("win").classList.add("hidden");
-  save.level = levelIndex;
+  progress().level = levelIndex;
   writeSave();
   log("start", { stack: stack.slice() });
   updateHud();
@@ -142,21 +180,21 @@ function load(index) {
 }
 
 function updateHud() {
-  $("level-num").textContent = `${levelIndex + 1}/${LEVELS.length}`;
+  $("level-num").textContent = `${levelIndex + 1}/${levels().length}`;
   $("flips").textContent = history.length;
-  $("par").textContent = LEVELS[levelIndex].par;
-  $("best").textContent = save.best[levelIndex] ?? "-";
+  $("par").textContent = levels()[levelIndex].par;
+  $("best").textContent = progress().best[levelIndex] ?? "-";
   $("undo").disabled = history.length === 0;
   $("prev").disabled = levelIndex === 0;
-  $("next").disabled = levelIndex === LEVELS.length - 1;
+  $("next").disabled = levelIndex === levels().length - 1;
 }
 
 /* ---------- aiming and flipping ---------- */
 
 function setAim(k) {
-  aim = k >= 2 && k <= stack.length && !won ? k : 0;
+  aim = k >= minK() && k <= stack.length && !won ? k : 0;
   if (aim) lastAim = aim;
-  stack.forEach((size, i) => els.get(size).classList.toggle("aimed", i < aim));
+  stack.forEach((v, i) => els.get(Math.abs(v)).classList.toggle("aimed", i < aim));
   spatula.classList.toggle("in", aim > 0);
   const row = aim || Math.min(lastAim, stack.length);
   spatula.style.zIndex = 2 * (stack.length - row) + 1;
@@ -165,22 +203,25 @@ function setAim(k) {
 }
 
 function flip(k) {
-  if (won || k < 2 || k > stack.length) return;
+  if (won || k < minK() || k > stack.length) return;
   if (busy) { queue.push(k); return; }
   setAim(0);
   history.push(stack.slice());
   lastAim = k;
-  apply(Solver.flipped(stack, k), k);
+  apply(Solver.flipped(stack, k, isBurnt()), k);
   log("flip", { k });
 }
 
 function apply(next, k) {
   const h = rowHeight();
-  const before = new Map(stack.map((size, i) => [size, i]));
+  const before = new Map(stack.map((v, i) => [Math.abs(v), i]));
   stack = next;
   busy = true;
   layout();
-  stack.slice(0, k).forEach((size, i) => {
+  // the turned-over side shows half way, while the pancake is edge on
+  if (reducedMotion.matches) paint();
+  else setTimeout(paint, FLIP_MS / 2);
+  stack.slice(0, k).map(Math.abs).forEach((size, i) => {
     const dy = (before.get(size) - i) * h;
     const el = els.get(size);
     const frames = reducedMotion.matches
@@ -192,7 +233,7 @@ function apply(next, k) {
         ];
     el.animate(frames, { duration: FLIP_MS, easing: "ease-in-out" });
   });
-  $("status").textContent = T().order(stack.join(", "));
+  $("status").textContent = T().order(stack.map((v) => v < 0 ? `${-v} (${T().burntUp})` : v).join(", "));
   updateHud();
   setTimeout(() => {
     if (stack !== next) return; // level changed or undone meanwhile
@@ -220,16 +261,16 @@ const starText = (n) => "★".repeat(n) + "☆".repeat(3 - n);
 function finish() {
   won = true; queue = [];
   setAim(0);
-  const flips = history.length, par = LEVELS[levelIndex].par;
+  const flips = history.length, par = levels()[levelIndex].par;
   const stars = starsFor(flips, par);
-  const best = save.best[levelIndex];
-  if (!best || flips < best) save.best[levelIndex] = flips;
+  const best = progress().best[levelIndex];
+  if (!best || flips < best) progress().best[levelIndex] = flips;
   log("win", { flips, stars });
   updateHud();
   $("win-title").textContent = T().solved;
   $("win-stars").textContent = starText(stars);
   $("win-text").textContent = T().result(flips, par);
-  $("win-next").classList.toggle("hidden", levelIndex === LEVELS.length - 1);
+  $("win-next").classList.toggle("hidden", levelIndex === levels().length - 1);
   $("win").classList.remove("hidden");
   $("win-next").focus();
 }
@@ -241,9 +282,9 @@ function rowAt(clientY) {
   return Math.max(1, Math.min(stack.length, Math.floor(y / rowHeight()) + 1));
 }
 
-// Flipping the top pancake alone does nothing, so pointing at it leaves the spatula
-// where it was instead of retracting it.
-function aimAt(k) { if (k > 1) setAim(k); }
+// In the classic mode flipping the top pancake alone does nothing, so pointing at
+// it leaves the spatula where it was instead of retracting it.
+function aimAt(k) { if (k >= minK()) setAim(k); }
 
 let press = null;
 stackEl.addEventListener("pointerdown", (e) => {
@@ -286,14 +327,14 @@ handle.addEventListener("pointerdown", (e) => {
   e.preventDefault();
   handle.setPointerCapture(e.pointerId);
   grab = { id: e.pointerId, x: e.clientX };
-  setAim(Math.max(2, rowAt(e.clientY)));
+  setAim(Math.max(minK(), rowAt(e.clientY)));
 });
 handle.addEventListener("pointermove", (e) => {
   if (!grab || e.pointerId !== grab.id) return;
   const out = (e.clientX - grab.x) * (save.settings.left ? -1 : 1);
   if (out > PULL_PX * uiScale) { grab = null; flip(aim); return; }
   const y = (e.clientY - stackEl.getBoundingClientRect().top) / uiScale - Art.DEPTH * 2;
-  setAim(Math.max(2, Math.min(stack.length, Math.round(y / rowHeight()))));
+  setAim(Math.max(minK(), Math.min(stack.length, Math.round(y / rowHeight()))));
 });
 handle.addEventListener("pointerup", () => { grab = null; });
 handle.addEventListener("pointercancel", () => { grab = null; setAim(0); });
@@ -307,8 +348,9 @@ document.addEventListener("keydown", (e) => {
   if (anyModalOpen()) return;
   const onControl = e.target.closest("button, select, input");
   if (onControl && (key === " " || key === "Enter")) return;
-  if (key === "ArrowUp" || key === "w") { e.preventDefault(); setAim(aim ? Math.max(2, aim - 1) : lastAim); }
-  else if (key === "ArrowDown" || key === "s") { e.preventDefault(); setAim(aim ? Math.min(stack.length, aim + 1) : lastAim); }
+  const back = Math.max(minK(), Math.min(lastAim, stack.length)); // the last aim, on this stack
+  if (key === "ArrowUp" || key === "w") { e.preventDefault(); setAim(aim ? Math.max(minK(), aim - 1) : back); }
+  else if (key === "ArrowDown" || key === "s") { e.preventDefault(); setAim(aim ? Math.min(stack.length, aim + 1) : back); }
   else if (key === " " || key === "Enter") { e.preventDefault(); flip(aim); }
   else if (/^[0-9]$/.test(key)) flip(key === "0" ? 10 : Number(key));
   else if (key === "z" || key === "u") undo();
@@ -325,7 +367,11 @@ function applySettings() {
   const s = save.settings;
   document.documentElement.lang = s.lang === "pt" ? "pt-PT" : "en";
   document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = T()[el.dataset.t]; });
-  $("rules-list").innerHTML = T().list.map((t) => `<li>${t}</li>`).join("");
+  const items = (list) => list.map((t) => `<li>${t}</li>`).join("");
+  $("rules-list").innerHTML = items(T().list);
+  $("burnt-list").innerHTML = items(T().burntList);
+  $("modes").setAttribute("aria-label", T().mode);
+  applyMode();
   stage.classList.toggle("no-numbers", !s.numbers);
   stage.classList.toggle("left", s.left);
   $("flip").classList.toggle("hidden", !s.twostep);
@@ -344,12 +390,28 @@ for (const [id, name] of [["set-numbers", "numbers"], ["set-left", "left"], ["se
   });
 }
 
+/* ---------- modes ---------- */
+
+function applyMode() {
+  $("tagline").textContent = isBurnt() ? T().burntTagline : T().tagline;
+  document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === save.mode)));
+}
+
+function setMode(mode) {
+  if (mode === save.mode) return;
+  save.mode = mode;
+  applyMode();
+  load(progress().level); // saves the mode too
+}
+
+document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
 /* ---------- export and import ---------- */
 
 // The play log is not exported: it never leaves the device.
 function exportData() {
-  const { best, level, seenRules, settings } = save;
-  const file = new Blob([JSON.stringify({ app: SAVE_KEY, best, level, seenRules, settings })], { type: "application/json" });
+  const { best, level, burnt, mode, seenRules, settings } = save;
+  const file = new Blob([JSON.stringify({ app: SAVE_KEY, best, level, burnt, mode, seenRules, settings })], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(file);
   a.download = "flipstack-save.json";
@@ -363,14 +425,22 @@ function importData(text) {
   try { data = JSON.parse(text); } catch (e) { return false; }
   const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
   if (!isObject(data) || data.app !== SAVE_KEY || !isObject(data.best) || !isObject(data.settings)) return false;
-  const fresh = Object.keys(save.best).length === 0;
+  const wasBurnt = isBurnt();
+  const burnt = isObject(data.burnt) ? data.burnt : {}; // older files have none
+  const unsolved = (p) => Object.keys(p.best).length === 0;
+  const fresh = unsolved(save), freshBurnt = unsolved(save.burnt);
   mergeBest(save, data.best);
+  mergeBest(save.burnt, burnt.best, BURNT_LEVELS);
   mergeSettings(save, data.settings);
-  writeSave();
+  // where they were: in each mode, only if they have solved nothing in it here
+  if (fresh && Number.isInteger(data.level) && LEVELS[data.level]) save.level = data.level;
+  if (freshBurnt && Number.isInteger(burnt.level) && BURNT_LEVELS[burnt.level]) save.burnt.level = burnt.level;
+  if (fresh && freshBurnt && (data.mode === "classic" || data.mode === "burnt")) save.mode = data.mode;
   applySettings();
-  // where they were: only if they have solved nothing here
-  if (fresh && Number.isInteger(data.level) && LEVELS[data.level]) load(data.level);
+  // reload only if that moved them, so a level in play is not restarted
+  if (progress().level !== levelIndex || isBurnt() !== wasBurnt) load(progress().level);
   else updateHud();
+  writeSave();
   fit();
   return true;
 }
@@ -393,11 +463,12 @@ $("import-file").addEventListener("change", async (e) => {
 function openLevels() {
   const grid = $("level-grid");
   grid.innerHTML = "";
-  LEVELS.forEach((l, i) => {
+  levels().forEach((l, i) => {
     const b = document.createElement("button");
     b.textContent = i + 1;
-    if (save.best[i]) {
-      const stars = starsFor(save.best[i], l.par);
+    const best = progress().best[i];
+    if (best) {
+      const stars = starsFor(best, l.par);
       b.classList.add("done");
       b.insertAdjacentHTML("beforeend", `<small aria-hidden="true">${starText(stars)}</small>`);
       b.setAttribute("aria-label", T().levelStars(i + 1, stars));
@@ -406,6 +477,7 @@ function openLevels() {
     b.addEventListener("click", () => { closeModals(); load(i); });
     grid.appendChild(b);
   });
+  $("levels-title").textContent = `${T().levels} · ${T()[save.mode]}`;
   $("levels-modal").classList.remove("hidden");
 }
 
@@ -424,10 +496,10 @@ modals().forEach((m) => m.addEventListener("click", (e) => { if (e.target === m)
 $("plate").innerHTML = Art.plate();
 spatula.querySelector(".blade").innerHTML = Art.blade();
 handle.innerHTML = Art.handle();
-addEventListener("resize", () => { layout(); setAim(aim); fit(); });
+addEventListener("resize", () => { layout(); paint(); setAim(aim); fit(); });
 $("version").textContent = VERSION;
 applySettings();
-load(save.level < LEVELS.length ? save.level : 0);
+load(progress().level < levels().length ? progress().level : 0);
 if (!save.seenRules) {
   save.seenRules = true;
   writeSave();

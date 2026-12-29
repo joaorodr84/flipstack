@@ -27,21 +27,6 @@ The priority can change at any time; the `FLIPSTACK-<n>` ID never does.
   at 1 star. Work out what a hint should teach or give away, what it should cost,
   and whether the game wants one at all. Ends in a decision, plus a new task if
   something is to be built.
-- **FLIPSTACK-7 · [P3]** Add the burnt pancake game mode. A second mode where
-  every pancake has one burnt side. A flip reverses the order of the pancakes
-  above the spatula and turns each of them over. A level is solved when the
-  stack is sorted by size with every burnt side down.
-
-  What it needs:
-
-  - A way to choose the mode, and Help text for it, in both languages.
-  - Art that shows clearly which side is burnt.
-  - Its own levels and pars, from a solver that handles the sides.
-  - Flipping the top pancake alone becomes a real move, because it turns it over.
-    Today pointing at the top pancake does nothing (FLIPSTACK-2), which stays true
-    in the normal mode only.
-  - Progress saved apart from the normal mode, which also affects the levels screen
-    (FLIPSTACK-5) and export and import (FLIPSTACK-6).
 - **FLIPSTACK-8 · [P4]** Investigate more ways to complicate and diversify the
   game. A thinking task, not a build. Choose which ideas are worth having, and
   add a task for each. Burnt pancakes are already FLIPSTACK-7. Starting list:

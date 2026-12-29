@@ -11,7 +11,6 @@ The commit for FLIPSTACK-1 calls it `FLIP-1`, the prefix at the time.
 | ID | Task | Status | Commit |
 | --- | --- | --- | --- |
 | FLIPSTACK-4 | Decide what a hint should be in this game | open | |
-| FLIPSTACK-7 | Add the burnt pancake game mode | open | |
 | FLIPSTACK-8 | Investigate more ways to complicate and diversify the game | open | |
 | FLIPSTACK-9 | Investigate how to make the game competitive, with high scores | open | |
 
@@ -19,6 +18,7 @@ The commit for FLIPSTACK-1 calls it `FLIP-1`, the prefix at the time.
 
 | ID | Task | Status | Date |
 | --- | --- | --- | --- |
+| FLIPSTACK-7 | Add the burnt pancake game mode | done | 2026-12-29 |
 | FLIPSTACK-6 | Export and import game data | done | 2026-12-29 |
 | FLIPSTACK-5 | Show the stars earned on the levels screen | done | 2026-12-29 |
 | FLIPSTACK-3 | Remove the Hint button for now | done | 2026-12-29 |

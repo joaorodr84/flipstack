@@ -1,6 +1,7 @@
 # FlipStack
 
 Sort a stack of pancakes, biggest at the bottom, with as few flips as possible.
+In the burnt mode each pancake has a burnt side that must also end up facing down.
 
 Plain HTML, CSS and JavaScript. No build step. The game lives in `apps/flipstack/`.
 
@@ -17,7 +18,7 @@ Open `apps/flipstack/index.html` in a browser. To run it the way it is hosted,
 | --- | --- | --- |
 | Aim | Press a pancake, drag up or down | ↑ ↓ or W S |
 | Flip | Release | Space or Enter |
-| Flip the top k | | 2–9, 0 for 10 |
+| Flip the top k | | 2–9, 0 for 10 (burnt mode: also 1) |
 | Cancel | Drag sideways | Esc |
 | Undo / restart | Buttons | Z / R |
 

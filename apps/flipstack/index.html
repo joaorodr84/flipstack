@@ -14,8 +14,13 @@
   <main>
     <header>
       <h1>FlipStack</h1>
-      <p data-t="tagline"></p>
+      <p id="tagline"></p>
     </header>
+
+    <div id="modes" role="group">
+      <button data-mode="classic" data-t="classic"></button>
+      <button data-mode="burnt" data-t="burnt"></button>
+    </div>
 
     <div id="hud">
       <div class="stat"><span data-t="level"></span><b id="level-num"></b></div>
@@ -60,6 +65,8 @@
     <div class="card wide">
       <h2 id="rules-title" data-t="rulesTitle"></h2>
       <ol id="rules-list"></ol>
+      <h3 data-t="burntTitle"></h3>
+      <ul id="burnt-list"></ul>
       <fieldset>
         <legend data-t="settings"></legend>
         <label><input type="checkbox" id="set-numbers"> <span data-t="numbers"></span></label>
@@ -85,7 +92,7 @@
 
   <div id="levels-modal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="card wide">
-      <h2 data-t="levels"></h2>
+      <h2 id="levels-title"></h2>
       <div id="level-grid"></div>
       <div class="row end"><button data-close data-t="close"></button></div>
     </div>

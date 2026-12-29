@@ -93,3 +93,29 @@ back somewhere else.*
 - Checked in headless Edge from disk, and the old-address link against
   `server.js`. The Portuguese texts were not viewed on screen; not tried on a
   phone or other browsers.
+
+## Era 7: Burnt pancakes
+
+*In plain words: a second way to play, where every pancake has a burnt side that
+must end up facing down.*
+
+29 December 2026, 1 commit.
+
+- A flip reverses the lifted pancakes and turns each one over. A level is solved
+  when the stack is sorted by size with every burnt side down. Flipping the top
+  pancake alone is a real move in this mode only; classic mode still ignores it.
+- A switch above the stats chooses Classic or Burnt. Help has a burnt section and
+  the tagline follows the mode, in both languages. A burnt side is charred on the
+  face and half of the side, the number label turns dark when it is up, and the
+  screen-reader status says so.
+- 100 new levels, 1 to 10 pancakes with pars 1 to 15, generated from seeded
+  random stacks with a throwaway script that was not committed. The solver now
+  handles sides.
+- Progress is separate (`save.burnt` and `save.mode`) and the classic keys are
+  unchanged, so old saves load. Export, import and the move from GitHub Pages
+  carry it, and older export files still import.
+- A script re-solved all 200 levels of both modes with matching pars, and
+  brute-force search agreed on every burnt level up to 5 pancakes.
+- Played in headless Edge from disk, with no page errors in the final runs. The
+  Portuguese Help, win card and levels screen were viewed. Not tried on a phone
+  or other browsers, and no human player has judged the difficulty.
