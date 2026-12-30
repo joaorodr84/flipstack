@@ -1,5 +1,5 @@
 // Set on each release, to match its tag.
-const VERSION = "1.1.0";
+const VERSION = "1.1.1";
 const SAVE_KEY = "flipstack.v1";
 const LOG_LIMIT = 3000;
 const EXPORT_LIMIT = 100000; // characters; a real export is a few thousand
@@ -43,7 +43,7 @@ const TEXT = {
       "O tempo conta desde que a pilha aparece até ficar ordenada. Reiniciar começa uma nova tentativa.",
       "Na versão online há uma tabela por dia com os 10 melhores: menos viragens e, em caso de empate, menos tempo. Publicar é opcional e podes tentar as vezes que quiseres: conta a melhor.",
     ],
-    scores: "Tabela", boardTitle: (d) => `Melhores de ${d}`, share: "Partilhar", copied: "Copiado!",
+    scores: "Tabela", boardTitle: (d) => `Melhores de ${d}`, share: "Copiar resultado", copied: "Copiado!",
     post: "Publicar", initials: "As tuas iniciais (3 letras)", notNow: "Agora não",
     loading: "A carregar…", noScores: "Ainda sem resultados. Sê o primeiro!", noBoard: "A tabela não está disponível agora.",
     badInitials: "Escolhe outras iniciais.", postFailed: "Não foi possível publicar. Tenta outra vez.",
@@ -107,7 +107,7 @@ const TEXT = {
       "The time runs from the moment the stack appears until it is sorted. Restarting begins a new attempt.",
       "Online, each day has a top 10: fewest flips and, on a tie, fastest time. Posting is optional and you can retry as often as you like: your best counts.",
     ],
-    scores: "Scores", boardTitle: (d) => `Best of ${d}`, share: "Share", copied: "Copied!",
+    scores: "Scores", boardTitle: (d) => `Best of ${d}`, share: "Copy result", copied: "Copied!",
     post: "Post score", initials: "Your initials (3 letters)", notNow: "Not now",
     loading: "Loading…", noScores: "No scores yet. Be the first!", noBoard: "The leaderboard is not available right now.",
     badInitials: "Choose other initials.", postFailed: "Could not post. Try again.",
@@ -472,15 +472,12 @@ async function solved(level, flips, ms) {
 async function share() {
   const { flips, par, ms } = attempt.solve;
   const text = `FlipStack ${dayText(attempt.day)}: ${T().result(flips, par)} · ${clock(ms)}\n${Board.address}`;
+  // Not navigator.share: desktop browsers have it too, and open a menu of apps.
   try {
-    if (navigator.share) await navigator.share({ text });
-    else {
-      await navigator.clipboard.writeText(text);
-      $("share-message").textContent = T().copied;
-    }
-  } catch (e) {
-    // closing the share sheet is not a failure; otherwise show it to copy by hand
-    if (e.name !== "AbortError") $("share-message").textContent = text;
+    await navigator.clipboard.writeText(text);
+    $("share-message").textContent = T().copied;
+  } catch {
+    $("share-message").textContent = text; // no clipboard: copy it by hand
   }
 }
 

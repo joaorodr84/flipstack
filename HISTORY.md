@@ -258,3 +258,14 @@ wrong and never which flip to make.*
   and Heavy), stars on the levels screen, the "Mark bad joins" setting, Export
   and Import, and the daily top 10, and takes out the Hint button.
 - A minor version, not a major one: saves from 1.0.0 still load.
+
+## Era 15: Copying the result
+
+*In plain words: the Daily result goes straight to the clipboard.*
+
+30 December 2026, 1 commit.
+
+- The Share button opened the system's share menu, which desktop browsers have
+  too, so on Windows it offered apps such as Teams and Gmail. It now copies the
+  text on every device and is called Copy result (FLIPSTACK-20, version 1.1.1).
+- Keeping the menu on phones only was rejected: it means guessing the device.

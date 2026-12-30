@@ -5,6 +5,14 @@ now, not how it was built.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-30
+
+### Fixed
+
+- The button on the Daily win card, now called Copy result (Copiar resultado in
+  Portuguese), copies the result to the clipboard on every device, instead of
+  opening the system's menu of apps to share to.
+
 ## [1.1.0] - 2026-12-30
 
 ### Added
