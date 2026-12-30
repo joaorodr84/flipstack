@@ -54,9 +54,9 @@ The priority can change at any time; the `FLIPSTACK-<n>` ID never does.
   - Text in both languages, including the privacy notice.
   - With no server, and from disk, the game plays on without the list.
 
-  Still to settle when building: whether the time is for the one attempt or
-  counts from the first sight of the stack. Per attempt, a player can solve at
-  leisure and then replay the answer fast.
+  The time is for the one attempt, from its start to its solve. Replaying a
+  worked-out answer fast is accepted, as with retries on an arcade machine
+  (owner, 30 December 2026).
 
   Only the daily stack is ranked. The other modes, a timed run, an endless run
   and a campaign total were left out.
