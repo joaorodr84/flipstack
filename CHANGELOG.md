@@ -5,6 +5,8 @@ now, not how it was built.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+
 ### Added
 
 - The levels screen shows the stars earned on each solved level, out of 3, based

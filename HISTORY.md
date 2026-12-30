@@ -1,6 +1,6 @@
 # Building FlipStack
 
-**Project report · 29 December 2026**
+**Project report · 30 December 2026**
 
 This is not [CHANGELOG.md](CHANGELOG.md): it is the engineering story, grouped
 by era.
@@ -247,3 +247,14 @@ wrong and never which flip to make.*
   `flipstack.scores` on start, rows and all, only while the new table does not
   exist; no version of this repo created one, and the real database was not
   inspected (FLIPSTACK-18).
+
+## Era 14: Version 1.1.0
+
+*In plain words: the new ways to play and the shared table reach players.*
+
+30 December 2026, 1 commit.
+
+- The first release since 1.0.0 publishes four new modes (Burnt, Daily, Points
+  and Heavy), stars on the levels screen, the "Mark bad joins" setting, Export
+  and Import, and the daily top 10, and takes out the Hint button.
+- A minor version, not a major one: saves from 1.0.0 still load.

@@ -1,5 +1,5 @@
 // Set on each release, to match its tag.
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const SAVE_KEY = "flipstack.v1";
 const LOG_LIMIT = 3000;
 const EXPORT_LIMIT = 100000; // characters; a real export is a few thousand
