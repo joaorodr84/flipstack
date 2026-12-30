@@ -21,24 +21,6 @@ The priority can change at any time; the `FLIPSTACK-<n>` ID never does.
 
 ## Backlog
 
-- **FLIPSTACK-15 · [P2]** Run the solver on the server to check scores. Part
-  of the shared leaderboard (FLIPSTACK-16).
-
-  It is possible: `solver.js` already loads in Node, and on 10 pancakes the
-  classic solver took at most about 1 ms in 1,000 random stacks. The other
-  modes were not timed. The browser keeps its own copy, so the game still works
-  from disk.
-
-  What it would do:
-
-  - Build the scored stack on the server, replay the flips sent and compute par
-    and score there, as in the Leaderboard section of [CLAUDE.md](CLAUDE.md).
-  - Time the attempt on the server, from handing out the stack to receiving the
-    solution.
-
-  What it cannot do: tell a person from a program. Anyone can run their own
-  solver and send a perfect solution, wherever ours runs. Rate limits and a
-  minimum time per flip only raise the effort needed to cheat.
 - **FLIPSTACK-16 · [P2]** Add a shared leaderboard for the daily stack. Decided
   with the owner on 29 December 2026 (FLIPSTACK-9). It needs the server check
   (FLIPSTACK-15) and follows the Leaderboard section of [CLAUDE.md](CLAUDE.md),

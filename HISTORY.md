@@ -222,10 +222,13 @@ wrong and never which flip to make.*
 
 *In plain words: the daily stack will get a table everyone shares.*
 
-29 December 2026, 1 commit.
+29 and 30 December 2026, 2 commits.
 
 - The owner reversed the earlier choice of no leaderboard: a shared list for the
   daily stack, by fewest flips then time, best of unlimited retries, posting
   optional (FLIPSTACK-16). Nothing is built yet.
 - Left out: a list kept only on the device, a timed run, an endless run, a
   campaign total and lists for the other modes.
+- The server can now check a daily stack solution: it replays the flips on its
+  own copy of the stack and times the attempt itself, though it cannot tell a
+  person from a program (FLIPSTACK-15).

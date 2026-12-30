@@ -1,10 +1,11 @@
 /* The daily stack: one a day, the same for everyone, built from the date alone so
-   it needs no server. Changing anything here changes the puzzles, so raise
+   it needs no server. The server loads this file too, to check scores. Changing anything here changes the puzzles, so raise
    VERSION: results are kept apart by version. */
 (function (root) {
   const VERSION = 1;
   const SIZE = 9, MIN_PAR = 8;
   const made = new Map();
+  const Solver = root.Solver || require("./solver.js"); // require: on the server
 
   // the player's local date
   function dayKey(date) {
@@ -33,7 +34,7 @@
           const j = Math.floor(rnd() * (i + 1));
           [stack[i], stack[j]] = [stack[j], stack[i]];
         }
-        const par = root.Solver.solve(stack).length;
+        const par = Solver.solve(stack).length;
         if (par < MIN_PAR) continue;
         made.set(day, { stack, par });
         break;

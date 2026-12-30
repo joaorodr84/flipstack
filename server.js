@@ -4,6 +4,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { createApi } = require('./scores');
 
 const ROOT = path.join(__dirname, 'apps', 'flipstack');
 const TYPES = {
@@ -28,13 +29,16 @@ const PAGES = new Map(FILES.map((name) => [
 PAGES.set('/', PAGES.get('/index.html'));
 PAGES.set('/healthz', { type: 'text/plain', body: Buffer.from('ok') });
 
-function createServer() {
-  return http.createServer((req, res) => {
+function createServer({ secret, originKey, now } = {}) {
+  const api = createApi({ secret, originKey, now });
+  return http.createServer(async (req, res) => {
+    const url = req.url.split('?')[0];
+    if (await api(req, res, url)) return;
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405, { Allow: 'GET, HEAD' });
       return res.end();
     }
-    const page = PAGES.get(req.url.split('?')[0]);
+    const page = PAGES.get(url);
     if (!page) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       return res.end('Not found');
@@ -53,5 +57,8 @@ function createServer() {
 module.exports = { createServer, FILES };
 
 if (require.main === module) {
-  createServer().listen(process.env.PORT || 3000);
+  const { SCORES_SECRET: secret, ORIGIN_KEY: originKey } = process.env;
+  if (!secret) console.warn('SCORES_SECRET is not set: run tokens stop working at every restart.');
+  if (!originKey) console.warn('ORIGIN_KEY is not set: the score API also answers requests that skip the Worker.');
+  createServer({ secret, originKey }).listen(process.env.PORT || 3000);
 }
