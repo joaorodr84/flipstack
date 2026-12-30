@@ -57,6 +57,13 @@ function openDb(pool, now = Date.now) {
   return {
     async init() {
       await pool.query('CREATE SCHEMA IF NOT EXISTS flipstack');
+      // A score table left in `public` moves here, rows and all. Only while there
+      // is no table yet: otherwise the rename would fail at every start.
+      const { rows } = await pool.query('SELECT to_regclass($1) AS found', [TABLE]);
+      if (!rows[0].found) {
+        await pool.query('ALTER TABLE IF EXISTS public.flipstack_scores SET SCHEMA flipstack');
+        await pool.query(`ALTER TABLE IF EXISTS flipstack.flipstack_scores RENAME TO scores`);
+      }
       await pool.query(
         `CREATE TABLE IF NOT EXISTS ${TABLE} (
            id serial PRIMARY KEY,

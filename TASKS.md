@@ -4,7 +4,7 @@ Every task carries an ID of the form `FLIPSTACK-<n>`. IDs are assigned once, nev
 reused, and never renumbered. Work done before the ledger (up to 1.0.0) has no ID.
 The commit for FLIPSTACK-1 calls it `FLIP-1`, the prefix at the time.
 
-**Next ID to assign: `FLIPSTACK-18`**
+**Next ID to assign: `FLIPSTACK-19`**
 
 ## Open
 
@@ -15,6 +15,7 @@ The commit for FLIPSTACK-1 calls it `FLIP-1`, the prefix at the time.
 
 | ID | Task | Status | Date |
 | --- | --- | --- | --- |
+| FLIPSTACK-18 | Move an old public score table into the flipstack schema on start | done | 2026-12-30 |
 | FLIPSTACK-17 | Shape the score table like Sem Travões's, ready for more modes | done | 2026-12-30 |
 | FLIPSTACK-16 | Add a shared leaderboard for the daily stack | done | 2026-12-30 |
 | FLIPSTACK-15 | Run the solver on the server to check scores | done | 2026-12-30 |

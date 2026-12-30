@@ -222,7 +222,7 @@ wrong and never which flip to make.*
 
 *In plain words: the daily stack has a table everyone shares.*
 
-29 and 30 December 2026, 4 commits.
+29 and 30 December 2026, 5 commits.
 
 - The owner reversed the earlier choice of no leaderboard: a shared list for the
   daily stack, by fewest flips then time, best of unlimited retries, posting
@@ -243,3 +243,7 @@ wrong and never which flip to make.*
 - Before the first release, the score table took the shape of Sem Travões's, one
   table with a `mode` field, so a later top 10 needs no second table; only the
   daily stack is ranked (FLIPSTACK-17).
+- As a safeguard, a `public.flipstack_scores` table now moves to
+  `flipstack.scores` on start, rows and all, only while the new table does not
+  exist; no version of this repo created one, and the real database was not
+  inspected (FLIPSTACK-18).
