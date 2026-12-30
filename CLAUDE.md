@@ -68,15 +68,16 @@ reference; never change that repo from here).
 The old address, https://joaorodr84.github.io/flipstack/, stays on GitHub Pages
 only to send players and their saved progress to the new one (`move.js`).
 
-## Leaderboard (not built)
+## Leaderboard
 
 The owner decided on a shared leaderboard for the daily stack (2026-12-29,
 FLIPSTACK-16): fewest flips, then fastest time, best of unlimited retries, and
-posting a score is optional. Ask before ranking anything else. Follow Sem Travões
-(`server.js`, `scores.js`, `db.js`):
+posting a score is optional. Ask before ranking anything else. It follows Sem
+Travões: `server.js`, `scores.js` (the API), `db.js` (the only SQL) and, in the
+page, `board.js`.
 
 - The browser sends the list of flips and the server replays them on its own
-  copy of `levels.js` and `solver.js` to compute the score. A replay proves a
+  copy of `daily.js` and `solver.js` to compute the score. A replay proves a
   solution is valid, not that a person found it. Ranking by flips alone would
   fill the table with players at par.
 - With no server, the leaderboard is just unavailable.
@@ -87,14 +88,16 @@ posting a score is optional. Ask before ranking anything else. Follow Sem Travõ
 - `db.js` creates the schema and tables on start (`IF NOT EXISTS`). While the
   database is down the server retries, the API answers 503 and the game plays on.
 - All queries use parameters (`$1`, `$2`). No player input in the SQL text.
-- Only the top 10 of each table is stored.
+- Only the top 10 of each table is stored, one row per player: the page makes a
+  random code for each day, erased with the IP.
 - Every score stores its scoring version, set by the server, and each version is
   ranked apart ([docs/flip-budget.md](docs/flip-budget.md)).
-- A score stores initials, score, date, country, IP address and run time. The IP
+- A score stores initials, flips, run time, date, country and IP address. The IP
   is personal data: erase it after 30 days, never return it or log it, and show
   a privacy notice in both languages where the player enters initials.
 - A score needs a signed run token from `POST api/run`, valid for 2 hours and
-  for one score.
+  for one score. `POST api/solve` replays the flips and fixes the time, so typing
+  initials costs none, and returns the ticket that `POST api/scores` accepts.
 - The server checks everything: initials (3 characters, blocklist), score range,
   request body size (2 KB).
 - Rate limits per client IP: reads 60 a minute, run tokens 60 per 10 minutes,
@@ -113,4 +116,6 @@ posting a score is optional. Ask before ranking anything else. Follow Sem Travõ
 ## Tests
 
 No automated suite. Open `apps/flipstack/index.html` and play the change. For the
-server, run `PORT=4123 node server.js` and open `localhost:4123`.
+server, run `PORT=4123 node server.js` and open `localhost:4123`. The
+leaderboard needs `npm install` and `DATABASE_URL`; point it at a local
+Postgres, never at `games-db`.

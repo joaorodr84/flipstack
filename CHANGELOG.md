@@ -49,6 +49,24 @@ now, not how it was built.
   explain the mode in Portuguese and English.
 - Each day's fewest flips is saved apart from the level bests, for the last 60
   days, and Export, Import and the move from the old address carry it.
+- Daily attempts are timed from the moment the stack appears, and the time is
+  fixed at the solve, so typing initials costs nothing; restarting begins a new
+  attempt. The win card shows the time, the Best cell shows it under the day's
+  fewest flips, and it is saved with that best, so Export, Import and the move
+  from the old address carry it too.
+- A Share button on the Daily win card, sharing the date, flips, par, time and
+  the game's address, or copying them where the device has no share sheet.
+- A shared top 10 for each day's Daily stack when the game is played online:
+  fewest flips first, then fastest time, with flips checked and the listed time
+  taken by the server. A Scores button replaces Levels in Daily mode and opens
+  the list.
+- A solve that would make the top 10 opens a window asking for 3 initials.
+  Posting is optional, retries are unlimited and only a player's best of the day
+  is kept. A privacy notice in Portuguese and English says what is stored,
+  including the IP address for 30 days, and what others see.
+- There is no list when the game is opened from disk, and while the leaderboard
+  is unavailable the Daily result, time and Share button still work.
+- The Help panel explains the Daily time and top 10, in Portuguese and English.
 - A fourth mode, Points (Pontos in Portuguese), on the same switch: 40 levels of
   6 to 10 pancakes with only 2 to 4 flips, too few to sort the stack, so the aim
   is to score as many points as possible. One point goes to each pancake where it

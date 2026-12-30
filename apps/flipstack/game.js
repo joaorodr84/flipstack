@@ -40,7 +40,16 @@ const TEXT = {
     dailyList: [
       "Cada dia há uma pilha nova de 9 panquecas, a mesma para toda a gente. O dia muda à meia-noite do teu relógio.",
       "As regras são as do modo clássico. O recorde de cada dia é guardado à parte.",
+      "O tempo conta desde que a pilha aparece até ficar ordenada. Reiniciar começa uma nova tentativa.",
+      "Na versão online há uma tabela por dia com os 10 melhores: menos viragens e, em caso de empate, menos tempo. Publicar é opcional e podes tentar as vezes que quiseres: conta a melhor.",
     ],
+    scores: "Tabela", boardTitle: (d) => `Melhores de ${d}`, share: "Partilhar", copied: "Copiado!",
+    post: "Publicar", initials: "As tuas iniciais (3 letras)", notNow: "Agora não",
+    loading: "A carregar…", noScores: "Ainda sem resultados. Sê o primeiro!", noBoard: "A tabela não está disponível agora.",
+    badInitials: "Escolhe outras iniciais.", postFailed: "Não foi possível publicar. Tenta outra vez.",
+    runExpired: "Esta tentativa já não pode ser publicada. Reinicia e tenta de novo.",
+    ranked: (r) => `Ficaste em ${r}.º lugar.`, notRanked: "Não entrou na tabela.",
+    privacy: "Se publicares, ficam no servidor as iniciais, as viragens, o tempo, a data e o país e, durante 30 dias, o endereço IP (para detetar batota) e um código aleatório deste dia (para guardar só o teu melhor). Os outros veem as iniciais, as viragens e o tempo.",
     burntList: [
       "Cada panqueca tem um lado queimado. Virar também vira cada panqueca ao contrário.",
       "Ordena por tamanho, com todos os lados queimados para baixo. O número escuro marca uma panqueca com o queimado para cima.",
@@ -95,7 +104,16 @@ const TEXT = {
     dailyList: [
       "Every day has a new stack of 9 pancakes, the same for everyone. The day changes at midnight on your clock.",
       "The rules are the classic ones. Each day's best is kept apart.",
+      "The time runs from the moment the stack appears until it is sorted. Restarting begins a new attempt.",
+      "Online, each day has a top 10: fewest flips and, on a tie, fastest time. Posting is optional and you can retry as often as you like: your best counts.",
     ],
+    scores: "Scores", boardTitle: (d) => `Best of ${d}`, share: "Share", copied: "Copied!",
+    post: "Post score", initials: "Your initials (3 letters)", notNow: "Not now",
+    loading: "Loading…", noScores: "No scores yet. Be the first!", noBoard: "The leaderboard is not available right now.",
+    badInitials: "Choose other initials.", postFailed: "Could not post. Try again.",
+    runExpired: "This attempt can no longer be posted. Restart and try again.",
+    ranked: (r) => `You are number ${r}.`, notRanked: "It did not make the list.",
+    privacy: "Posting stores your initials, flips, time, date and country on the server and, for 30 days, your IP address (to spot cheating) and a random code for this day (to keep only your best). Others see the initials, flips and time.",
     burntList: [
       "Every pancake has one burnt side. A flip also turns each pancake it lifts over.",
       "Sort by size with every burnt side down. A dark number marks a pancake with its burnt side up.",
@@ -158,8 +176,9 @@ const savedLevel = () => isDaily() ? 0 : progress().level;
 const record = (i) => isDaily() ? save.daily.best[Daily.VERSION]?.[today]
   : isBudget() ? save.budget.best[Solver.SCORING]?.[i]
   : isHeavy() ? save.heavy.best[Solver.HEAVY]?.[i] : progress().best[i];
-function setRecord(i, value) {
-  if (isDaily()) mergeDaily(save, { best: { [Daily.VERSION]: { [today]: value } } });
+const dailyTime = () => save.daily.time?.[Daily.VERSION]?.[today];
+function setRecord(i, value, ms) {
+  if (isDaily()) mergeDaily(save, { best: { [Daily.VERSION]: { [today]: value } }, time: { [Daily.VERSION]: { [today]: ms } } });
   else if (isBudget()) mergeBudget(save, { best: { [Solver.SCORING]: { [i]: value } } });
   else if (isHeavy()) mergeHeavy(save, { best: { [Solver.HEAVY]: { [i]: value } } });
   else progress().best[i] = value;
@@ -182,6 +201,7 @@ let lifted = [];       // the size of each flip in history
 let aim = 0;           // number of pancakes the spatula is under; 0 = none
 let lastAim = 2;
 let won = false;
+let attempt = null;    // the daily attempt in play: its start and run token
 let busy = false;
 let queue = [];
 
@@ -268,6 +288,7 @@ function load(index) {
   paint();
   setAim(0);
   $("win").classList.add("hidden");
+  attempt = isDaily() ? { day: today, started: performance.now(), token: Board.start(today) } : null;
   if (!isDaily()) progress().level = levelIndex;
   writeSave();
   log("start", { stack: stack.slice(), ...(isDaily() && { day: today }) });
@@ -288,11 +309,19 @@ function updateHud() {
   $("tally").classList.toggle("hidden", !isBudget());
   const placed = Solver.inPlace(stack);
   $("tally").textContent = isBudget() ? T().tally(placed, Solver.points(stack) - placed) : "";
-  $("best").textContent = record(levelIndex) ?? "-";
+  const best = record(levelIndex);
+  $("best").textContent = best ?? "-";
+  if (isDaily() && best !== undefined && dailyTime()) {
+    const time = document.createElement("small");
+    time.textContent = clock(dailyTime());
+    $("best").append(time);
+  }
   $("undo").disabled = history.length === 0;
   $("prev").disabled = levelIndex === 0;
   $("next").disabled = levelIndex === levels().length - 1;
   $("levels").disabled = isDaily();
+  $("levels").classList.toggle("hidden", isDaily() && Board.online);
+  $("scores").classList.toggle("hidden", !(isDaily() && Board.online));
 }
 
 /* ---------- aiming and flipping ---------- */
@@ -357,6 +386,7 @@ function undo() {
   $("win").classList.add("hidden");
   const prev = history.pop();
   lifted.pop();
+  if (attempt) attempt.solve = null; // that result no longer stands
   // the flip size is the deepest position that differs
   let k = prev.length;
   while (k > 0 && prev[k - 1] === stack[k - 1]) k--;
@@ -382,15 +412,139 @@ function finish() {
   const flips = history.length, best = record(levelIndex);
   const value = isBudget() ? attemptScore() : isHeavy() ? Solver.weight(lifted) : flips;
   const stars = starsOf(value, level);
-  if (best === undefined || (isBudget() ? value > best : value < best)) setRecord(levelIndex, value);
-  log("win", { flips, stars, ...(isHeavy() && { weight: value }), ...(isBudget() && { score: value, scoring: Solver.SCORING }) });
+  const ms = attempt ? Math.round(performance.now() - attempt.started) : undefined;
+  const faster = attempt && value === best && !(dailyTime() <= ms);
+  if (best === undefined || faster || (isBudget() ? value > best : value < best)) setRecord(levelIndex, value, ms);
+  log("win", { flips, stars, ...(attempt && { ms }), ...(isHeavy() && { weight: value }), ...(isBudget() && { score: value, scoring: Solver.SCORING }) });
   updateHud();
   $("win-title").textContent = isBudget() ? T().outOfFlips : T().solved;
   $("win-stars").textContent = starText(stars);
   $("win-text").textContent = isBudget() ? T().scored(value, maxScore(level)) : isHeavy() ? T().heavyResult(value, level.par) : T().result(flips, level.par);
   $("win-next").classList.toggle("hidden", levelIndex === levels().length - 1);
+  $("win-share").classList.toggle("hidden", !attempt);
+  $("win-post").classList.add("hidden");
+  $("share-message").textContent = "";
+  if (attempt) solved(level, flips, ms);
   $("win").classList.remove("hidden");
   $("win-next").focus();
+}
+
+/* ---------- daily time, sharing and leaderboard ---------- */
+
+// 75300 ms is 1:15.3
+function clock(ms) {
+  const tenths = Math.floor(ms / 100);
+  const seconds = (tenths % 600 / 10).toFixed(1).padStart(4, "0");
+  return `${Math.floor(tenths / 600)}:${save.settings.lang === "pt" ? seconds.replace(".", ",") : seconds}`;
+}
+const dayText = (day) => day.split("-").reverse().join("/");
+
+// A random code for the day, so the server keeps one row per player in it.
+function player(day) {
+  if (save.board?.day !== day) {
+    const code = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
+    save.board = { day, player: code, initials: save.board?.initials };
+    writeSave();
+  }
+  return save.board.player;
+}
+
+// Shows the time, then asks the server what it makes of the flips. Its time is
+// the one that counts on the list.
+async function solved(level, flips, ms) {
+  const run = attempt, sizes = lifted.slice();
+  const solve = run.solve = { flips, par: level.par, ms };
+  const show = () => { $("win-text").textContent = `${T().result(solve.flips, solve.par)} · ${clock(solve.ms)}`; };
+  show();
+  const token = await run.token;
+  if (!token) return;
+  const answer = await Board.solve(token, sizes, player(run.day)).catch(() => null);
+  // restarted, undone or gone to another mode meanwhile
+  if (!answer || attempt !== run || run.solve !== solve) return;
+  solve.ms = answer.ms;
+  show();
+  if (answer.rank === null || run.posted) return;
+  solve.ticket = answer.ticket;
+  $("win-post").classList.remove("hidden");
+  if (!anyModalOpen()) openBoard();
+}
+
+async function share() {
+  const { flips, par, ms } = attempt.solve;
+  const text = `FlipStack ${dayText(attempt.day)}: ${T().result(flips, par)} · ${clock(ms)}\n${Board.address}`;
+  try {
+    if (navigator.share) await navigator.share({ text });
+    else {
+      await navigator.clipboard.writeText(text);
+      $("share-message").textContent = T().copied;
+    }
+  } catch (e) {
+    // closing the share sheet is not a failure; otherwise show it to copy by hand
+    if (e.name !== "AbortError") $("share-message").textContent = text;
+  }
+}
+
+let boardShown = 0; // only the latest opening writes to the window
+
+function showRows(rows, rank) {
+  $("board-list").replaceChildren(...rows.map((row, i) => {
+    const li = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = row.n;
+    li.append(name, ` ${row.flips} · ${clock(row.ms)}`);
+    li.classList.toggle("mine", i + 1 === rank);
+    return li;
+  }));
+}
+
+// The day's top 10, with the initials form when the solve on screen can enter it.
+async function openBoard() {
+  const shown = ++boardShown;
+  const offer = won && attempt?.solve?.ticket ? attempt.solve : null;
+  $("board-title").textContent = T().boardTitle(dayText(today));
+  $("board-message").textContent = T().loading;
+  $("board-list").replaceChildren();
+  $("post-form").classList.toggle("hidden", !offer);
+  $("board-close").textContent = offer ? T().notNow : T().close;
+  $("post").disabled = false;
+  $("initials").value = (save.board?.initials || "").trim();
+  $("board-modal").classList.remove("hidden");
+  if (offer) $("initials").focus();
+  try {
+    const rows = await Board.top(today);
+    if (shown !== boardShown) return;
+    showRows(rows);
+    $("board-message").textContent = rows.length ? "" : T().noScores;
+  } catch (e) {
+    if (shown === boardShown) $("board-message").textContent = T().noBoard;
+  }
+}
+
+async function postScore(e) {
+  e.preventDefault();
+  const run = attempt, offer = run?.solve;
+  if (!offer?.ticket || $("post").disabled) return;
+  const n = $("initials").value.toUpperCase().trim().padEnd(3, " ");
+  if (!/^[A-Z ]{3}$/.test(n) || !n.trim()) { $("board-message").textContent = T().badInitials; return; }
+  $("post").disabled = true;
+  const shown = ++boardShown;
+  try {
+    const { board, rank } = await Board.post(offer.ticket, n, player(run.day));
+    run.posted = true;
+    delete offer.ticket;
+    save.board.initials = n;
+    writeSave();
+    $("win-post").classList.add("hidden");
+    if (shown !== boardShown) return;
+    showRows(board, rank);
+    $("board-message").textContent = rank ? T().ranked(rank) : T().notRanked;
+    $("post-form").classList.add("hidden");
+    $("board-close").textContent = T().close;
+  } catch (err) {
+    if (shown !== boardShown) return;
+    $("post").disabled = false;
+    $("board-message").textContent = err.status === 422 ? T().badInitials : err.status === 403 ? T().runExpired : T().postFailed;
+  }
 }
 
 /* ---------- pointer input (mouse, touch and pen) ---------- */
@@ -625,6 +779,10 @@ $("levels").addEventListener("click", openLevels);
 $("rules").addEventListener("click", () => { dataMessage(); $("rules-modal").classList.remove("hidden"); });
 $("win-retry").addEventListener("click", () => load(levelIndex));
 $("win-next").addEventListener("click", () => load(levelIndex + 1));
+$("win-share").addEventListener("click", share);
+$("win-post").addEventListener("click", openBoard);
+$("scores").addEventListener("click", openBoard);
+$("post-form").addEventListener("submit", postScore);
 document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeModals));
 modals().forEach((m) => m.addEventListener("click", (e) => { if (e.target === m) closeModals(); }));
 

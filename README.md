@@ -17,6 +17,9 @@ pancakes it lifts) and Points (too few flips to sort: score the most, see [docs/
 Open `apps/flipstack/index.html` in a browser. To run it the way it is hosted,
 `node server.js` and open `localhost:3000`.
 
+The daily leaderboard also needs Postgres: `npm install`, then start the server
+with `DATABASE_URL` set. Without it the game runs with no leaderboard.
+
 ## Controls
 
 | Action | Touch / mouse | Keyboard |
@@ -29,4 +32,5 @@ Open `apps/flipstack/index.html` in a browser. To run it the way it is hosted,
 
 ## Hosting
 
-Railway runs `server.js` and deploys from `main`. See [CLAUDE.md](CLAUDE.md).
+Railway runs `server.js` and deploys from `main`. For the leaderboard the service
+needs `DATABASE_URL`, `SCORES_SECRET` and `ORIGIN_KEY`. See [CLAUDE.md](CLAUDE.md).

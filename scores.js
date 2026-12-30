@@ -1,7 +1,9 @@
 // The daily stack's score API: POST /api/run hands out a run token, POST
-// /api/solve replays the flips sent and says what they are worth. The browser
-// runs on the player's machine, so it sends only its flips: the stack, par and
-// time are the server's own. A replay proves a solution is valid, not that a
+// /api/solve replays the flips sent and says what they are worth, POST
+// /api/scores stores that result under the player's initials and GET
+// /api/scores/<day> lists a day's top 10. The browser runs on the player's
+// machine, so it sends only its flips: the stack, par and time are the server's
+// own. A replay proves a solution is valid, not that a
 // person found it, so this does not stop a player running a solver.
 const crypto = require('crypto');
 const net = require('net');
@@ -30,11 +32,23 @@ function replay(day, flips) {
   return Solver.isSorted(s) ? { flips: flips.length, par } : null;
 }
 
-// Limits per client address, in memory: [requests, window].
-const LIMITS = { run: [60, 600_000], solve: [60, 600_000] };
+// Initials a public table should not show. Spaces are dropped before comparing.
+const BLOCKED = new Set([
+  'CUS', 'PUT', 'FDP', 'PQP', 'CRL', 'FDX', 'FUK', 'FUC', 'KKK', 'NAZ',
+  'CU', 'PAU', 'PIC', 'CUM', 'ASS', 'TIT', 'FAG', 'KYS', 'NIG',
+]);
+const goodInitials = (n) =>
+  typeof n === 'string' && /^[A-Z ]{3}$/.test(n) && n.trim() !== '' && !BLOCKED.has(n.replace(/ /g, ''));
 
-function createApi({ secret, originKey, now = Date.now } = {}) {
+// A random code the page makes for the day, so a player keeps one row in it.
+const goodPlayer = (p) => typeof p === 'string' && /^[\w-]{16,32}$/.test(p);
+
+// Limits per client address, in memory: [requests, window].
+const LIMITS = { read: [60, 60_000], run: [60, 600_000], solve: [60, 600_000], post: [20, 600_000] };
+
+function createApi({ db, secret, originKey, now = Date.now } = {}) {
   const key = secret || crypto.randomBytes(32);
+  const spent = new Map(); // run nonce -> expiry, so a run buys one score
   const hits = new Map(); // `${bucket}:${ip}` -> request times
 
   // A signed list of values. `use` keeps one kind of token from passing as another.
@@ -65,6 +79,7 @@ function createApi({ secret, originKey, now = Date.now } = {}) {
     for (const [k, list] of hits) {
       if (!list.some((x) => t - x < LIMITS[k.split(':')[0]][1])) hits.delete(k);
     }
+    for (const [nonce, expiry] of spent) if (expiry < t) spent.delete(nonce);
   }, 60_000).unref();
 
   const send = (res, status, body) => {
@@ -117,6 +132,12 @@ function createApi({ secret, originKey, now = Date.now } = {}) {
     return net.isIP(ip) ? ip : 'unknown';
   };
 
+  // Cloudflare's guess from the address. XX is "unknown" and T1 is Tor: no country.
+  const country = (req) => {
+    const c = String((originKey && req.headers['x-client-country']) || req.headers['cf-ipcountry'] || '').toUpperCase();
+    return /^[A-Z]{2}$/.test(c) && c !== 'XX' ? c : null;
+  };
+
   // Returns true when it answered the request.
   return async function handle(req, res, path) {
     if (!path.startsWith('/api/')) return false;
@@ -136,15 +157,53 @@ function createApi({ secret, originKey, now = Date.now } = {}) {
 
       if (path === '/api/solve' && req.method === 'POST') {
         if (limited('solve', ip)) return send(res, 429, { error: 'slow down' }), true;
-        const { token, flips } = await readJson(req);
+        const { token, flips, player } = await readJson(req);
         const run = open('run', token);
         if (!run) return send(res, 403, { error: 'token' }), true;
-        const [day, started] = run;
+        const [day, started, nonce] = run;
         const ms = now() - started;
         if (!(ms >= 0) || ms > TOKEN_TTL_MS) return send(res, 403, { error: 'token' }), true;
         const result = replay(day, flips);
         if (!result) return send(res, 422, { error: 'flips' }), true;
-        return send(res, 200, { day, ...result, ms }), true;
+        // The time is fixed here, not when the initials are typed. The result
+        // stands without a database; only the offer to post needs one.
+        const ticket = seal('ticket', [day, result.flips, ms, nonce, started + TOKEN_TTL_MS]);
+        let rank = null;
+        if (db && goodPlayer(player) && !spent.has(nonce)) {
+          rank = await db.place(day, { flips: result.flips, ms }, player).catch((err) => {
+            console.error('scores api:', err.message);
+            return null;
+          });
+        }
+        return send(res, 200, { day, ...result, ms, rank, ticket }), true;
+      }
+
+      const list = /^\/api\/scores\/(\d{4}-\d\d-\d\d)$/.exec(path);
+      if (list && req.method === 'GET') {
+        if (limited('read', ip)) return send(res, 429, { error: 'slow down' }), true;
+        if (!db) return send(res, 503, { error: 'no database' }), true;
+        return send(res, 200, { day: list[1], board: await db.top(list[1]) }), true;
+      }
+
+      if (path === '/api/scores' && req.method === 'POST') {
+        if (limited('post', ip)) return send(res, 429, { error: 'slow down' }), true;
+        const { ticket, n, player } = await readJson(req);
+        if (!db) return send(res, 503, { error: 'no database' }), true;
+        if (!goodInitials(n)) return send(res, 422, { error: 'initials' }), true;
+        if (!goodPlayer(player)) return send(res, 422, { error: 'player' }), true;
+        const solved = open('ticket', ticket);
+        if (!solved) return send(res, 403, { error: 'token' }), true;
+        const [day, flips, ms, nonce, expiry] = solved;
+        if (now() > expiry || spent.has(nonce)) return send(res, 403, { error: 'token' }), true;
+        // spent before the wait, so the same run cannot be posted twice at once
+        spent.set(nonce, expiry);
+        try {
+          const about = { country: country(req), ip: net.isIP(ip) ? ip : null };
+          return send(res, 200, await db.submit({ day, initials: n, flips, ms, player, ...about })), true;
+        } catch (err) {
+          spent.delete(nonce); // nothing stored: let them try again
+          throw err;
+        }
       }
 
       return send(res, 404, { error: 'not found' }), true;
@@ -156,4 +215,4 @@ function createApi({ secret, originKey, now = Date.now } = {}) {
   };
 }
 
-module.exports = { createApi, openDays, replay };
+module.exports = { createApi, openDays, replay, goodInitials };

@@ -19,17 +19,28 @@ function mergeSettings(save, from) {
   if (s.lang === "pt" || s.lang === "en") save.settings.lang = s.lang;
 }
 
-// The daily results, by version and then by day. Only the latest days are kept.
+// The daily results, by version and then by day: the fewest flips and, for the
+// ones solved since the leaderboard, their time. Only the latest days are kept.
 const DAILY_KEEP = 60;
 function mergeDaily(save, from) {
   const version = Daily.VERSION;
   const mine = { ...save.daily?.best?.[version] };
+  const times = { ...save.daily?.time?.[version] };
   for (const [day, flips] of Object.entries(from?.best?.[version] || {}).slice(-DAILY_KEEP)) {
     if (!/^\d{4}-\d\d-\d\d$/.test(day) || !Number.isInteger(flips) || flips < Daily.level(day).par) continue;
-    if (!mine[day] || flips < mine[day]) mine[day] = flips;
+    const ms = from.time?.[version]?.[day];
+    const timed = Number.isInteger(ms) && ms > 0;
+    if (!mine[day] || flips < mine[day]) {
+      mine[day] = flips;
+      if (timed) times[day] = ms; else delete times[day];
+    } else if (flips === mine[day] && timed && !(times[day] <= ms)) times[day] = ms;
   }
   const latest = Object.fromEntries(Object.entries(mine).sort().slice(-DAILY_KEEP));
-  save.daily = { best: { ...save.daily?.best, [version]: latest } };
+  const time = Object.fromEntries(Object.entries(times).filter(([day]) => day in latest));
+  save.daily = {
+    best: { ...save.daily?.best, [version]: latest },
+    time: { ...save.daily?.time, [version]: time },
+  };
 }
 
 // Records of a mode kept by rules version and then by level.

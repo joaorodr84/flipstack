@@ -220,15 +220,23 @@ wrong and never which flip to make.*
 
 ## Era 13: Competing
 
-*In plain words: the daily stack will get a table everyone shares.*
+*In plain words: the daily stack has a table everyone shares.*
 
-29 and 30 December 2026, 2 commits.
+29 and 30 December 2026, 3 commits.
 
 - The owner reversed the earlier choice of no leaderboard: a shared list for the
   daily stack, by fewest flips then time, best of unlimited retries, posting
-  optional (FLIPSTACK-16). Nothing is built yet.
+  optional (FLIPSTACK-16).
 - Left out: a list kept only on the device, a timed run, an endless run, a
   campaign total and lists for the other modes.
 - The server can now check a daily stack solution: it replays the flips on its
   own copy of the stack and times the attempt itself, though it cannot tell a
   person from a program (FLIPSTACK-15).
+- The leaderboard was then built (FLIPSTACK-16): a top 10 per day in Postgres,
+  with initials, a privacy notice in both languages and a share button. The time
+  runs from the stack appearing and is fixed at the solve, so typing initials
+  costs nothing. A random code for each day, not in the first design, keeps one
+  row per player; it is erased with the IP after 30 days, and the scores stay.
+  Checked with scripts against the real server and a throwaway local Postgres,
+  and in headless Edge in both languages at desktop and phone widths. The
+  Railway database, the Cloudflare Worker and a real phone were not tried.

@@ -16,7 +16,7 @@ const TYPES = {
 };
 
 const FILES = [
-  'index.html', 'style.css', 'solver.js', 'levels.js', 'daily.js', 'art.js', 'game.js', 'move.js',
+  'index.html', 'style.css', 'solver.js', 'levels.js', 'daily.js', 'art.js', 'board.js', 'game.js', 'move.js',
   'favicon.ico',
   'icons/apple-touch-icon.png', 'icons/icon-16.png', 'icons/icon-32.png',
   'icons/icon-192.png', 'icons/icon-512.png',
@@ -29,8 +29,8 @@ const PAGES = new Map(FILES.map((name) => [
 PAGES.set('/', PAGES.get('/index.html'));
 PAGES.set('/healthz', { type: 'text/plain', body: Buffer.from('ok') });
 
-function createServer({ secret, originKey, now } = {}) {
-  const api = createApi({ secret, originKey, now });
+function createServer({ db, secret, originKey, now } = {}) {
+  const api = createApi({ db, secret, originKey, now });
   return http.createServer(async (req, res) => {
     const url = req.url.split('?')[0];
     if (await api(req, res, url)) return;
@@ -54,11 +54,44 @@ function createServer({ secret, originKey, now } = {}) {
   });
 }
 
+// The database may start after this service: keep trying, and answer 503 (the
+// game plays on without the list) until the table exists.
+function connect(url) {
+  const { Pool } = require('pg');
+  const { openDb } = require('./db');
+  const pool = new Pool({ connectionString: url, max: 4, connectionTimeoutMillis: 5000 });
+  // A pool error (say Postgres restarting) must not kill the game.
+  pool.on('error', (err) => console.error('postgres:', err.message));
+  const real = openDb(pool);
+  let ready = false;
+  const start = () =>
+    real.init().then(
+      () => {
+        ready = true;
+        console.log('scores table ready');
+        const purge = () => real.purge().catch((err) => console.error('purge:', err.message));
+        purge();
+        setInterval(purge, 6 * 60 * 60 * 1000).unref();
+      },
+      (err) => {
+        console.error('database not ready, retrying in 10 s:', err.message);
+        setTimeout(start, 10_000).unref();
+      }
+    );
+  start();
+  const whenReady = (name) => async (...args) => {
+    if (!ready) throw Object.assign(new Error('starting'), { status: 503 });
+    return real[name](...args);
+  };
+  return { top: whenReady('top'), place: whenReady('place'), submit: whenReady('submit') };
+}
+
 module.exports = { createServer, FILES };
 
 if (require.main === module) {
-  const { SCORES_SECRET: secret, ORIGIN_KEY: originKey } = process.env;
+  const { DATABASE_URL: url, SCORES_SECRET: secret, ORIGIN_KEY: originKey } = process.env;
+  if (!url) console.warn('DATABASE_URL is not set: there is no leaderboard.');
   if (!secret) console.warn('SCORES_SECRET is not set: run tokens stop working at every restart.');
   if (!originKey) console.warn('ORIGIN_KEY is not set: the score API also answers requests that skip the Worker.');
-  createServer({ secret, originKey }).listen(process.env.PORT || 3000);
+  createServer({ db: url ? connect(url) : null, secret, originKey }).listen(process.env.PORT || 3000);
 }
