@@ -222,7 +222,7 @@ wrong and never which flip to make.*
 
 *In plain words: the daily stack has a table everyone shares.*
 
-29 and 30 December 2026, 3 commits.
+29 and 30 December 2026, 4 commits.
 
 - The owner reversed the earlier choice of no leaderboard: a shared list for the
   daily stack, by fewest flips then time, best of unlimited retries, posting
@@ -240,3 +240,6 @@ wrong and never which flip to make.*
   Checked with scripts against the real server and a throwaway local Postgres,
   and in headless Edge in both languages at desktop and phone widths. The
   Railway database, the Cloudflare Worker and a real phone were not tried.
+- Before the first release, the score table took the shape of Sem Travões's, one
+  table with a `mode` field, so a later top 10 needs no second table; only the
+  daily stack is ranked (FLIPSTACK-17).

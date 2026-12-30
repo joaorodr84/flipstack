@@ -88,7 +88,9 @@ page, `board.js`.
 - `db.js` creates the schema and tables on start (`IF NOT EXISTS`). While the
   database is down the server retries, the API answers 503 and the game plays on.
 - All queries use parameters (`$1`, `$2`). No player input in the SQL text.
-- Only the top 10 of each table is stored, one row per player: the page makes a
+- One table, `flipstack.scores`, shaped like Sem Travões's: `mode` and `seed`
+  (the day) say which list a row is on. Only `daily` is ranked.
+- Only the top 10 of each list is stored, one row per player: the page makes a
   random code for each day, erased with the IP.
 - Every score stores its scoring version, set by the server, and each version is
   ranked apart ([docs/flip-budget.md](docs/flip-budget.md)).
